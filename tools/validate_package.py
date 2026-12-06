@@ -5,7 +5,7 @@ Usage:
     python3 tools/validate_package.py curso.mnemosyne
     python3 tools/validate_package.py course.json
 
-Checks the JSON against docs/schema/mnemosyne-course-1.0.schema.json (requires the
+Checks the JSON against docs/schema/mnemosyne-course-1.1.schema.json (requires the
 `jsonschema` package) and repeats the main cross-reference checks the app performs:
 unique IDs, references to sources, lessons and cards, one correct option in
 single-choice questions, and images present in the package.
@@ -23,7 +23,7 @@ import sys
 import zipfile
 from pathlib import Path, PurePosixPath
 
-SCHEMA = Path(__file__).resolve().parent.parent / "docs" / "schema" / "mnemosyne-course-1.0.schema.json"
+SCHEMA = Path(__file__).resolve().parent.parent / "docs" / "schema" / "mnemosyne-course-1.1.schema.json"
 MAX_JSON_BYTES = 12 * 1024 * 1024
 
 

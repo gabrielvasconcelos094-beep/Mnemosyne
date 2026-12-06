@@ -8,7 +8,17 @@ própria IA. Ele pode ser anexado inteiro à conversa.
 No app, toque em **Criar um curso com IA** (tela inicial, botão "Adicionar curso" da
 biblioteca ou Ajustes → Cursos):
 
-1. Descreva o curso (assunto ou material, público, profundidade, tamanho, observações).
+1. Descreva o curso (assunto ou material, público, observações) e escolha:
+   - **idioma** (português do Brasil por padrão; inglês britânico ou americano, francês,
+     espanhol, alemão, italiano) e, fora do português, o seu nível nesse idioma;
+   - **explicação**: acessível (padrão), equilibrada ou técnica. Muda o jeito de
+     escrever, não o conteúdo;
+   - **tamanho dos cartões**: curtos (padrão; uma ideia por tela, 1 a 3 frases), médios
+     ou longos;
+   - **profundidade** e **tamanho do curso**;
+   - **ilustrações**: só os visuais do app, ou também imagens em arquivo, para IAs que
+     executam código (por exemplo, gráficos e esquemas desenhados com Python) e entregam
+     um `.mnemosyne` em ZIP.
 2. **Copiar prompt** ou **Enviar para um app** (ChatGPT, Claude, Gemini…). O prompt é
    autossuficiente: traz o formato completo, as regras pedagógicas e de honestidade e um
    exemplo válido. Basta anexar o seu material na conversa.
@@ -29,7 +39,7 @@ O restante deste guia é a versão completa, útil no computador ou para revisar
    - este guia;
    - [COURSE_PACKAGE_SPEC.md](COURSE_PACKAGE_SPEC.md) e
      [VISUAL_ENGINE_SPEC.md](VISUAL_ENGINE_SPEC.md);
-   - o esquema [schema/mnemosyne-course-1.0.schema.json](schema/mnemosyne-course-1.0.schema.json);
+   - o esquema [schema/mnemosyne-course-1.1.schema.json](schema/mnemosyne-course-1.1.schema.json);
    - o exemplo [examples/demo-course/course.json](../examples/demo-course/course.json);
    - o **material de origem** (livro, capítulo, artigo, apostila).
 2. **Cole o prompt** da seção [Prompt modelo](#prompt-modelo) e complete os campos
@@ -64,7 +74,7 @@ O restante deste guia é a versão completa, útil no computador ou para revisar
   sem vírgulas finais.
 - Use **apenas** os campos e tipos da especificação: campos desconhecidos fazem o
   pacote ser recusado.
-- Use `"format": "mnemosyne-course"` e `"formatVersion": "1.0"`.
+- Use `"format": "mnemosyne-course"` e `"formatVersion": "1.1"`.
 - O `id` do curso deve ser minúsculo e estável, como `historia.revolucao-francesa`.
   Os ids de aulas, cartões e flashcards devem ser curtos e significativos (`l3`,
   `l3-c4`, `l3-q2`, `f12`) e únicos no curso.
@@ -161,7 +171,8 @@ apagando suas premissas.
 
 - **Só use um visual se ele explicar algo que o texto sozinho explica pior**: uma
   sequência, uma estrutura, uma comparação, uma tendência, uma relação espacial.
-  Cartões sem visual são normais. Nunca inclua visual decorativo.
+  Nunca inclua visual decorativo. Num curso de cartões curtos, isso costuma dar um
+  visual a cada 2 ou 3 cartões de conteúdo.
 - **Escolha pelo significado**:
   - processo → `flow`;
   - cronologia → `timeline`;
@@ -170,8 +181,12 @@ apagando suas premissas.
   - processo circular → `cycle`;
   - quantidades → `bar_chart`;
   - evolução numérica → `line_chart`;
-  - graus entre dois polos → `spectrum`.
+  - graus entre dois polos → `spectrum`;
+  - conceito-chave, pequeno conjunto ou relação simples (A + B → C) → `icons`.
   - `canvas` só quando nada disso serve.
+- **Pictogramas**: o campo `icon` (em `flow`, `cycle`, `timeline`, `comparison` e
+  `hierarchy`) e o visual `icons` usam os 104 ícones embutidos no app. Use só nomes da
+  lista ([VISUAL_ENGINE_SPEC.md](VISUAL_ENGINE_SPEC.md#ícones-embutidos)).
 - **Texto e visual juntos**: coloque o visual no mesmo cartão do texto que o explica,
   com uma legenda que diga o que observar.
 - **`alt` obrigatório**: escreva o que o visual **comunica**, e não "diagrama de
@@ -207,10 +222,15 @@ apagando suas premissas.
 
 ### Imagens
 
-- Inclua imagens apenas quando o usuário as fornecer ou quando ele tiver direito de
-  usá-las. Você, IA, normalmente **não** pode anexar arquivos binários ao JSON:
+- Inclua imagens apenas quando o usuário as fornecer, quando ele tiver direito de
+  usá-las ou quando você as desenhar com código. Uma IA sem execução de código
+  normalmente **não** pode entregar arquivos binários:
   - use visuais declarativos;
   - ou deixe instruções para o usuário adicionar a imagem em `assets/`.
+- IAs que executam código podem desenhar figuras (matplotlib, Pillow) e entregar um ZIP
+  `curso.mnemosyne` com `course.json` na raiz e as imagens em `assets/`. Imagens de
+  geradores de imagem servem só como ilustração sem texto e sem detalhes factuais, com
+  `credit` indicando que foram geradas por IA.
 - Formatos: PNG, JPEG ou WebP, até 8.192 px por lado e 20 MB. Caminho
   `assets/nome-simples.png`, sem espaços nem acentos.
 
@@ -238,10 +258,10 @@ Mantenha os ids com prefixo de módulo (`m2-l3-c4`) para evitar colisões entre 
 
 ```text
 Você vai produzir um curso para o aplicativo Mnemosyne, no formato
-Mnemosyne Course Package 1.0. Anexei:
+Mnemosyne Course Package 1.1. Anexei:
 - AUTHORING_GUIDE.md (regras de autoria — siga-as),
 - COURSE_PACKAGE_SPEC.md e VISUAL_ENGINE_SPEC.md (formato),
-- mnemosyne-course-1.0.schema.json (esquema JSON),
+- mnemosyne-course-1.1.schema.json (esquema JSON),
 - course.json do curso de demonstração (exemplo de formato e estilo),
 - o material de origem: [título, autor, edição, capítulos/páginas a usar].
 

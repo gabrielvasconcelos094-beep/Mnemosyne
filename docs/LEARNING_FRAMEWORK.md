@@ -171,6 +171,42 @@ extrapolação.
     algo que o texto sozinho explica pior").
   - Visuais semânticos (fluxo, linha do tempo...) usam a tipografia e o espaçamento do
     app, o que dá coerência visual e reduz o ruído.
+- **Mais ilustrações, mas não decorativas** (versão 0.2):
+  - O "princípio multimídia" diz que palavras com imagens ensinam melhor do que só
+    palavras, mas o próprio Mayer ressalta que acrescentar imagens não garante ganho:
+    o efeito depende de a imagem representar o conteúdo
+    ([Mayer, resumo dos princípios](https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-research-based-principles-for-designing-multimedia-instruction-mayer.pdf)).
+  - Detalhes sedutores (imagens ou textos interessantes, mas irrelevantes) prejudicam
+    a aprendizagem com efeito pequeno a moderado (Rey, 2012; Sundararajan & Adesope,
+    2020; ver o [resumo na Wikipédia](https://en.wikipedia.org/wiki/Seductive_details)).
+    *Verificado em fontes secundárias.*
+  - **Decisão**: o prompt pede cerca de um visual a cada 2 ou 3 cartões de conteúdo,
+    escolhido pelo tipo de ideia (processo, contraste, categorias...), e proíbe os
+    decorativos. Os pictogramas servem para reconhecer a ideia de relance, não para
+    enfeitar. A proporção "1 a cada 2 ou 3" é uma escolha de produto, **não** um
+    número tirado da literatura.
+- **Segmentação**: aprender em segmentos curtos e no próprio ritmo tem efeito pequeno a
+  médio em retenção e transferência numa meta-análise de 56 estudos
+  ([Rey et al., 2019](https://www.doi.org/10.1007/S10648-018-9456-4)), sobretudo com
+  material complexo e estudantes iniciantes. Os estudos tratam sobretudo de animações e
+  apresentações multimídia, não de cartões de texto: aplicar o resultado a cartões é uma
+  **extrapolação razoável**, não uma evidência direta.
+- **Estilo conversacional**: texto em estilo conversacional teve efeitos pequenos a
+  moderados em retenção (d = 0,30) e transferência (d = 0,54) numa meta-análise
+  ([Ginns, Martin & Marsh, 2013](https://researchers.westernsydney.edu.au/en/publications/designing-instructional-text-in-a-conversational-style-a-meta-ana/)),
+  e o efeito some em intervenções longas (mais de 35 minutos). *Verificado no resumo.*
+- **Frases curtas**: guias oficiais de linguagem simples recomendam uma ideia por frase
+  e média de cerca de 15 palavras
+  ([Australian Style Manual](https://www.stylemanual.gov.au/style-manual-resources/government-writing-handbook/editors-tips/sentence-length),
+  [Digital.gov](https://digital.gov/guides/plain-language/writing/clear-short)). São
+  recomendações de estilo, não limites testados em experimentos; reduzir só o
+  comprimento não garante compreensão.
+- **Exemplos e analogias**: exemplos concretos ajudam a aprender conceitos abstratos,
+  desde que sejam familiares; analogias funcionam quando a fonte é bem conhecida e as
+  correspondências são explicadas
+  ([Gray & Holyoak, 2021](https://reasoninglab.psych.ucla.edu/wp-content/uploads/sites/273/2021/12/Gray_Holyoak.2021.pdf)).
+  Um único exemplo vívido pode dificultar a transferência, por isso o prompt pede que
+  se diga onde a analogia falha e há questões de transferência.
 
 ### Metacognição e calibração
 
@@ -198,9 +234,16 @@ extrapolação.
 - **Decisões**:
   - A forma (aulas curtas, cartões) é usada como **ergonomia de estudo** e não como
     método em si.
-  - Não há limite de palavras por cartão: cartões longos rolam internamente.
-  - A profundidade (`essential`, `intermediate`, `advanced`) é declarada pelo autor e
-    orientada pelo guia, e não pelo número de cartões.
+  - O formato não impõe limite de palavras: cartões longos rolam internamente.
+  - Desde a versão 0.2, o prompt de autoria pede por padrão **cartões curtos** (15 a
+    50 palavras, uma ideia por cartão, 12 a 20 cartões por aula) e **explicação
+    acessível**. O estudante pode escolher cartões médios ou longos e explicação
+    equilibrada ou técnica. A mudança veio do uso real: cursos gerados com o prompt
+    anterior ficaram densos demais para ler no celular.
+  - O leitor mostra cartões curtos (até 45 palavras, só parágrafos e no máximo um
+    visual) em letra maior e centralizados na tela.
+  - Profundidade (quanto do assunto) e explicação (como é escrito) são opções
+    separadas: mais profundidade significa mais cartões, não cartões mais longos.
 
 ## O que o Mnemosyne evita
 

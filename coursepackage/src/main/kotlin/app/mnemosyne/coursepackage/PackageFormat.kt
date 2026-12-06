@@ -10,7 +10,7 @@ object PackageFormat {
     const val FILE_EXTENSION = "mnemosyne"
 
     /** Highest format version this build understands fully. */
-    val CURRENT_VERSION = FormatVersion(1, 0)
+    val CURRENT_VERSION = FormatVersion(1, 1)
 
     /** Strict decoding: unknown keys are errors, so typos in AI-produced packages are caught. */
     val strictJson: Json = Json {

@@ -202,6 +202,35 @@ mais profundo") ou posições teóricas.
   `tone`.
 - Rótulos próximos são empilhados automaticamente para não se sobreporem.
 
+### `icons` — pictogramas (formato 1.1)
+
+```json
+{ "kind": "icons", "connector": "plus", "items": [
+  { "icon": "sun", "label": "Luz", "tone": "ochre" },
+  { "icon": "water", "label": "Água", "tone": "sky" } ] }
+```
+
+- `items`: 1–8 × { `icon` (obrig.), `label`?, `detail`?, `tone`? }.
+- `connector`: `none` (padrão), `plus`, `arrow`, `equals` ou `versus`. Com conector,
+  são 2–4 itens numa linha (relação "A + B → C"); sem conector, 1 item vira um emblema
+  grande e vários itens formam uma grade.
+- Um ícone desconhecido aparece como "?" e gera aviso na importação.
+
+### Ícones embutidos
+
+- 104 pictogramas com nomes curtos em inglês (`brain`, `book`, `idea`, `globe`...). A
+  lista completa está em `IconLibrary` (módulo `:coursepackage`), no esquema JSON
+  (`$defs.iconName`) e no prompt de autoria.
+- Os desenhos são os Material Symbols do Google (contorno, grade de 24 px), licença
+  Apache 2.0 ([licenses/material-symbols-LICENSE.txt](../licenses/material-symbols-LICENSE.txt)).
+  Eles são **parte do app**, não do pacote: o pacote só escolhe um nome, e nada do
+  pacote é desenhado como caminho vetorial além do que o `canvas` já permitia.
+- O campo `icon` existe em `flow` (substitui o número da etapa), `cycle`, `timeline`,
+  `comparison` (colunas) e `hierarchy`. No `canvas`, a forma `icon` aceita `name`, `x`,
+  `y` (canto superior esquerdo), `size` (padrão 48) e `tone`.
+- Para leitores de tela, os ícones são decorativos: o significado está no rótulo e no
+  `alt`.
+
 ### `canvas` — ilustração vetorial restrita
 
 Um sistema de coordenadas próprio (`width` × `height`, de 10 a 4.000), escalado para

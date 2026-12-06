@@ -1,6 +1,6 @@
 # Arquitetura
 
-Este documento descreve como o Mnemosyne 0.1.0 está organizado e por quê. As decisões
+Este documento descreve como o Mnemosyne 0.2.0 está organizado e por quê. As decisões
 com alternativas relevantes estão registradas em [ADR/](ADR/).
 
 ## Visão geral

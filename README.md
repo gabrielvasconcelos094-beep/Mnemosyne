@@ -12,7 +12,7 @@ Tudo funciona localmente e offline:
 - não há conta, servidor, anúncios nem rastreamento;
 - o aplicativo não pede nenhuma permissão Android, nem mesmo a de internet.
 
-> Estado: primeira versão funcional (0.1.0). Ela foi verificada com testes JVM e com
+> Estado: versão 0.2.0. Ela foi verificada com testes JVM e com
 > testes de interface em Robolectric. **Não** foi executada em emulador nem em aparelho
 > físico. Veja [Verificação](#verificação) e [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -37,16 +37,20 @@ Tudo funciona localmente e offline:
   - agendamento FSRS pela biblioteca oficial `java-fsrs`.
 - **Motor visual declarativo**:
   - fluxo, linha do tempo, comparação, hierarquia, ciclo, gráfico de barras, gráfico
-    de linhas, espectro e uma tela vetorial restrita;
+    de linhas, espectro, pictogramas (104 ícones embutidos) e uma tela vetorial
+    restrita;
   - tudo desenhado com componentes nativos do Compose, sem HTML nem scripts.
 - **Progresso**:
   - acertos por propósito da pergunta;
   - confiança declarada em comparação com o desempenho;
   - conceitos difíceis e revisões. Cada número vem com uma nota sobre o que ele mede.
+- **Ouvir**: leitura do cartão em voz alta pelo mecanismo de voz do Android, no idioma
+  do curso.
 - **Temas de leitura**: claro, sépia, escuro e preto (OLED), linhas mais espaçadas,
   duas fontes e tamanho de texto.
-- **Criar curso com IA**: prompt pronto para copiar, importação do texto colado e cópia
-  dos erros para a IA corrigir.
+- **Criar curso com IA**: prompt pronto para copiar, com idioma (português, inglês,
+  francês e outros), nível de explicação e tamanho dos cartões; importação do texto
+  colado e cópia dos erros para a IA corrigir.
 - **Backup manual**: um ZIP com os seus dados e os pacotes originais, salvo onde você
   escolher.
 
@@ -90,7 +94,7 @@ Se houver erros, o app copia uma mensagem de correção para você devolver à I
 
 1. Entregue à IA o arquivo [docs/AUTHORING_GUIDE.md](docs/AUTHORING_GUIDE.md), a
    especificação [docs/COURSE_PACKAGE_SPEC.md](docs/COURSE_PACKAGE_SPEC.md), o esquema
-   [docs/schema/mnemosyne-course-1.0.schema.json](docs/schema/mnemosyne-course-1.0.schema.json)
+   [docs/schema/mnemosyne-course-1.1.schema.json](docs/schema/mnemosyne-course-1.1.schema.json)
    e o curso de exemplo. Junte o material de origem (livro, artigo...).
 2. Peça um único arquivo `course.json`. O guia traz um prompt pronto.
 3. Antes de importar, valide no computador:
@@ -141,7 +145,7 @@ precisam ser conferidos num dispositivo.
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Módulos, camadas, banco de dados, fluxo de importação |
 | [PRODUCT_SPECIFICATION.md](docs/PRODUCT_SPECIFICATION.md) | Telas, comportamentos e regras do produto |
 | [LEARNING_FRAMEWORK.md](docs/LEARNING_FRAMEWORK.md) | Evidências usadas, seus limites e como viraram decisões |
-| [COURSE_PACKAGE_SPEC.md](docs/COURSE_PACKAGE_SPEC.md) | Especificação do formato `.mnemosyne` 1.0 |
+| [COURSE_PACKAGE_SPEC.md](docs/COURSE_PACKAGE_SPEC.md) | Especificação do formato `.mnemosyne` 1.1 |
 | [VISUAL_ENGINE_SPEC.md](docs/VISUAL_ENGINE_SPEC.md) | Visuais declarativos e tons |
 | [AUTHORING_GUIDE.md](docs/AUTHORING_GUIDE.md) | Como pedir um curso a uma IA, com regras e prompt |
 | [SECURITY.md](docs/SECURITY.md) | Modelo de ameaças e defesas da importação |
@@ -151,5 +155,6 @@ precisam ser conferidos num dispositivo.
 ## Licenças de terceiros
 
 - A fonte Literata (pasta `licenses/`) é distribuída sob a SIL Open Font License 1.1.
+- Os pictogramas são Material Symbols do Google, sob a Apache License 2.0.
 - O agendamento usa `java-fsrs` (open-spaced-repetition, licença MIT).
 - As demais dependências são bibliotecas AndroidX/Kotlin sob a Apache License 2.0.

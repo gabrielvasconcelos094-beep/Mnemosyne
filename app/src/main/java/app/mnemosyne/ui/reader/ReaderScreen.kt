@@ -1,9 +1,11 @@
 package app.mnemosyne.ui.reader
 
+import android.widget.Toast
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -38,6 +41,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +58,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Velocity
@@ -113,6 +118,12 @@ fun ReaderScreen(
     val current = pager.currentPage
     val currentCard = cards.getOrNull(current)
 
+    val context = LocalContext.current
+    val speaker = remember { CardSpeaker(context) }
+    DisposableEffect(speaker) { onDispose { speaker.shutdown() } }
+    LaunchedEffect(current) { speaker.stop() }
+    val language = content.course.language
+
     Column(
         Modifier
             .fillMaxSize()
@@ -129,6 +140,17 @@ fun ReaderScreen(
             onClose = onClose,
             onBookmark = { currentCard?.let(vm::toggleBookmark) },
             onFlashcard = currentCard?.let { c -> { makeFlashcard(c.id) } },
+            speaking = speaker.speaking,
+            onListen = currentCard?.let { c ->
+                {
+                    if (speaker.speaking) speaker.stop()
+                    else when (speaker.speak(CardSpeaker.textOf(c), language)) {
+                        CardSpeaker.Result.STARTED -> Unit
+                        CardSpeaker.Result.NOT_READY -> Toast.makeText(context, "A voz do aparelho ainda não está pronta. Tente de novo em instantes.", Toast.LENGTH_SHORT).show()
+                        CardSpeaker.Result.NO_VOICE -> Toast.makeText(context, "Não há voz instalada para o idioma deste curso ($language). Instale-a nas configurações de texto para fala do Android.", Toast.LENGTH_LONG).show()
+                    }
+                }
+            },
         )
         ProgressLine(
             fraction = ((current + 1).coerceAtMost(cards.size)).toFloat() / cards.size.coerceAtLeast(1),
@@ -142,7 +164,10 @@ fun ReaderScreen(
             modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds(),
         ) { page ->
             val scroll = rememberScrollState()
-            Box(Modifier.fillMaxSize()) {
+            val pageCard = cards.getOrNull(page)
+            val centred = pageCard is ContentCard && (pageCard.isShort() || pageCard.isStatement())
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val viewport = maxHeight
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -154,7 +179,9 @@ fun ReaderScreen(
                         Modifier
                             .widthIn(max = 640.dp)
                             .fillMaxWidth()
+                            .then(if (centred) Modifier.heightIn(min = viewport) else Modifier)
                             .padding(horizontal = 24.dp, vertical = 28.dp),
+                        verticalArrangement = if (centred) Arrangement.Center else Arrangement.Top,
                     ) {
                         if (page < cards.size) {
                             CardPage(cards[page], vm, courseId, jumpTo = { id -> cards.indexOfFirst { it.id == id }.takeIf { it >= 0 }?.let(::goTo) })
@@ -201,6 +228,8 @@ private fun ReaderTopBar(
     onClose: () -> Unit,
     onBookmark: () -> Unit,
     onFlashcard: (() -> Unit)?,
+    speaking: Boolean = false,
+    onListen: (() -> Unit)? = null,
 ) {
     var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -208,6 +237,15 @@ private fun ReaderTopBar(
         Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Text(position, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (onListen != null) {
+            IconButton(onClick = onListen) {
+                Icon(
+                    if (speaking) MnIcons.Stop else MnIcons.Listen,
+                    contentDescription = if (speaking) "Parar a leitura" else "Ouvir este cartão",
+                    tint = if (speaking) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         if (canBookmark) {
             IconButton(onClick = onBookmark) {

@@ -14,3 +14,4 @@ quando a decisão muda: um novo ADR o substitui, e o antigo é marcado como
 | [0005](0005-fsrs-via-java-fsrs.md) | FSRS pela biblioteca oficial `java-fsrs`, atrás de uma interface | Aceito |
 | [0006](0006-visuais-semanticos-e-tons.md) | Visuais semânticos e tons em vez de SVG e cores | Aceito |
 | [0007](0007-flashcards-entram-apos-a-aula.md) | Flashcards importados entram na revisão só após a aula | Aceito |
+| [0008](0008-pictogramas-embutidos.md) | Pictogramas embutidos, escolhidos por nome (formato 1.1) | Aceito |

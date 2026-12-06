@@ -82,6 +82,7 @@ fun VisualView(block: VisualBlock, modifier: Modifier = Modifier) {
             is CycleVisual -> CycleView(v, block.alt)
             is LineChartVisual -> LineChartView(v, block.alt)
             is SpectrumVisual -> SpectrumView(v, block.alt)
+            is IconsVisual -> Described(block.alt) { IconsView(v) }
             is CanvasVisual -> CanvasView(v, block.alt)
         }
         block.caption?.let {
@@ -115,10 +116,16 @@ private fun FlowView(v: FlowVisual) {
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.Top,
             ) {
-                Box(
-                    Modifier.size(24.dp).clip(CircleShape).background(c.strong),
-                    contentAlignment = Alignment.Center,
-                ) { Text("${i + 1}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.surface) }
+                if (Pictograms.exists(step.icon)) {
+                    Box(Modifier.size(32.dp).clip(CircleShape).background(c.strong), contentAlignment = Alignment.Center) {
+                        Pictogram(step.icon, MaterialTheme.colorScheme.surface, 20.dp)
+                    }
+                } else {
+                    Box(
+                        Modifier.size(24.dp).clip(CircleShape).background(c.strong),
+                        contentAlignment = Alignment.Center,
+                    ) { Text("${i + 1}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.surface) }
+                }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     MarkupText(step.label, style = labelStyle, color = c.strong)
@@ -177,6 +184,10 @@ private fun TimelineView(v: TimelineVisual) {
                     drawCircle(c.strong, radius = 4.dp.toPx(), center = Offset(x, dotY))
                 }
                 Column(Modifier.weight(1f).padding(bottom = 18.dp)) {
+                    if (Pictograms.exists(e.icon)) {
+                        Pictogram(e.icon, c.strong, 22.dp)
+                        Spacer(Modifier.height(2.dp))
+                    }
                     MarkupText(e.label, style = MaterialTheme.typography.titleSmall)
                     e.detail?.let { Spacer(Modifier.height(2.dp)); MarkupText(it, style = detailStyle, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
@@ -196,7 +207,15 @@ private fun ComparisonView(v: ComparisonVisual) {
             v.columns.forEachIndexed { i, col ->
                 Box(
                     Modifier.weight(1f).clip(MaterialTheme.shapes.small).background(colors[i].soft).padding(horizontal = 10.dp, vertical = 10.dp),
-                ) { MarkupText(col.title, style = labelStyle.copy(fontWeight = FontWeight.SemiBold), color = colors[i].strong) }
+                ) {
+                    Column {
+                        if (Pictograms.exists(col.icon)) {
+                            Pictogram(col.icon, colors[i].strong, 26.dp)
+                            Spacer(Modifier.height(4.dp))
+                        }
+                        MarkupText(col.title, style = labelStyle.copy(fontWeight = FontWeight.SemiBold), color = colors[i].strong)
+                    }
+                }
             }
         }
         v.rows.forEachIndexed { r, row ->
@@ -237,11 +256,17 @@ private fun HierarchyNodeView(node: HierarchyNode, depth: Int) {
                 .background(if (depth == 0) c.strong else c.soft)
                 .padding(horizontal = 12.dp, vertical = 8.dp),
         ) {
-            MarkupText(
-                node.label,
-                style = labelStyle.copy(fontWeight = FontWeight.SemiBold),
-                color = if (depth == 0) MaterialTheme.colorScheme.surface else c.strong,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (Pictograms.exists(node.icon)) {
+                    Pictogram(node.icon, if (depth == 0) MaterialTheme.colorScheme.surface else c.strong, 20.dp)
+                    Spacer(Modifier.width(8.dp))
+                }
+                MarkupText(
+                    node.label,
+                    style = labelStyle.copy(fontWeight = FontWeight.SemiBold),
+                    color = if (depth == 0) MaterialTheme.colorScheme.surface else c.strong,
+                )
+            }
             node.detail?.let {
                 MarkupText(it, style = detailStyle, color = if (depth == 0) MaterialTheme.colorScheme.surface.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurface)
             }
@@ -341,11 +366,15 @@ private fun CycleView(v: CycleVisual, alt: String) {
                 val c = tones.auto(i)
                 val layout = measurer.measure(v.steps[i].label, textStyle.copy(color = c.strong), constraints = Constraints(maxWidth = boxW.toInt()), maxLines = 3)
                 val pad = 8.dp.toPx()
-                val w = layout.size.width + pad * 2
-                val h = layout.size.height + pad * 1.4f
+                val iconPx = if (Pictograms.exists(v.steps[i].icon)) 22.dp.toPx() else 0f
+                val iconGap = if (iconPx > 0) 3.dp.toPx() else 0f
+                val w = max(layout.size.width.toFloat(), iconPx) + pad * 2
+                val h = layout.size.height + iconPx + iconGap + pad * 1.4f
                 val topLeft = Offset(p.x - w / 2, p.y - h / 2)
                 drawRoundRect(c.soft, topLeft, Size(w, h), CornerRadius(10.dp.toPx()))
-                drawText(layout, topLeft = Offset(p.x - layout.size.width / 2f, p.y - layout.size.height / 2f))
+                val contentTop = p.y - (layout.size.height + iconPx + iconGap) / 2f
+                if (iconPx > 0) drawPictogram(v.steps[i].icon, Offset(p.x - iconPx / 2, contentTop), iconPx, c.strong)
+                drawText(layout, topLeft = Offset(p.x - layout.size.width / 2f, contentTop + iconPx + iconGap))
             }
         }
         val details = v.steps.withIndex().filter { it.value.detail != null }
@@ -356,6 +385,73 @@ private fun CycleView(v: CycleVisual, alt: String) {
                     Text("${i + 1}", style = MaterialTheme.typography.labelLarge, color = tones.auto(i).strong, modifier = Modifier.width(22.dp))
                     MarkupText("**${s.label}** — ${s.detail}", style = detailStyle, modifier = Modifier.weight(1f))
                 }
+            }
+        }
+    }
+}
+
+// ---------------- Icons ----------------
+
+@Composable
+private fun IconsView(v: IconsVisual) {
+    val tones = LocalTones.current
+    val n = v.items.size
+    @Composable
+    fun Item(i: Int, item: IconItem, circle: androidx.compose.ui.unit.Dp, modifier: Modifier) {
+        val c = item.tone?.let { tones[it] } ?: tones.auto(i)
+        Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(circle).clip(CircleShape).background(c.soft), contentAlignment = Alignment.Center) {
+                if (Pictograms.exists(item.icon)) Pictogram(item.icon, c.strong, circle * 0.56f)
+                else Text("?", style = MaterialTheme.typography.titleLarge, color = c.strong)
+            }
+            item.label?.let {
+                Spacer(Modifier.height(8.dp))
+                MarkupText(
+                    it,
+                    style = (if (n == 1) MaterialTheme.typography.titleMedium else labelStyle).copy(fontWeight = FontWeight.SemiBold, textAlign = ComposeTextAlign.Center),
+                    color = c.strong,
+                )
+            }
+            item.detail?.let {
+                Spacer(Modifier.height(2.dp))
+                MarkupText(it, style = detailStyle.copy(textAlign = ComposeTextAlign.Center), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+
+    if (v.connector != IconConnector.NONE) {
+        val symbol = when (v.connector) {
+            IconConnector.PLUS -> "+"
+            IconConnector.ARROW -> "→"
+            IconConnector.EQUALS -> "="
+            IconConnector.VERSUS -> "vs"
+            IconConnector.NONE -> ""
+        }
+        val circle = when (n) { 2 -> 72.dp; 3 -> 60.dp; else -> 48.dp }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            v.items.forEachIndexed { i, item ->
+                Item(i, item, circle, Modifier.weight(1f))
+                if (i < v.items.lastIndex) {
+                    Box(Modifier.height(circle).padding(horizontal = 2.dp), contentAlignment = Alignment.Center) {
+                        Text(symbol, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics { })
+                    }
+                }
+            }
+        }
+        return
+    }
+
+    if (n == 1) {
+        Item(0, v.items[0], 104.dp, Modifier.fillMaxWidth().padding(vertical = 8.dp))
+        return
+    }
+    val columns = when (n) { 2, 3 -> n; 4 -> 2; 5, 6 -> 3; else -> 4 }
+    val circle = when (columns) { 2 -> 72.dp; 3 -> 60.dp; else -> 50.dp }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        v.items.withIndex().chunked(columns).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                row.forEach { (i, item) -> Item(i, item, circle, Modifier.weight(1f)) }
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -548,6 +644,12 @@ private fun CanvasView(v: CanvasVisual, alt: String) {
                     if (e.filled) drawPath(scaled, tone(e.tone).soft)
                     drawPath(scaled, tone(e.tone).strong, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
                 }
+                is IconElement -> drawPictogram(
+                    e.name,
+                    Offset(e.x.toFloat() * scale, e.y.toFloat() * scale),
+                    e.size.toFloat() * scale,
+                    tone(e.tone).strong,
+                )
                 is TextElement -> {
                     val base = when (e.size) { TextSize.SMALL -> 11f; TextSize.MEDIUM -> 14f; TextSize.LARGE -> 19f }
                     val style: TextStyle = baseStyle.copy(

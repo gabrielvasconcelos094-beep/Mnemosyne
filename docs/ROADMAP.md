@@ -1,6 +1,6 @@
 # Roadmap
 
-## Estado atual — 0.1.0 (primeira versão funcional)
+## Estado atual — 0.2.0
 
 ### Implementado e coberto por testes automatizados
 
@@ -35,6 +35,12 @@
   modelo do formato), envio a outros apps, importação do texto colado e cópia dos erros
   para correção pela IA.
 - [x] Temas de leitura: claro, sépia, escuro e preto (OLED); linhas mais espaçadas.
+- [x] Formato 1.1: visual `icons`, campo `icon` em fluxo, ciclo, linha do tempo,
+  comparação e hierarquia, e forma `icon` no `canvas`, com 104 pictogramas embutidos.
+- [x] Prompt de autoria com idioma (e nível no idioma), explicação, tamanho dos cartões
+  e opção de imagens em arquivo; regras de microlearning (uma ideia por cartão).
+- [x] Leitor: cartões curtos em letra maior e centralizados; botão "Ouvir" com o
+  mecanismo de voz do aparelho.
 
 ### Não verificado ainda
 
@@ -50,8 +56,10 @@
     que os serializadores do formato foram mantidos.
   - O APK release nunca foi executado; erros de reflexão só apareceriam em tempo de
     execução.
-- [ ] O visual `cycle` não aparece em nenhuma captura de tela nem no curso de
-  demonstração.
+- [ ] "Ouvir" não foi testado com voz real: o Robolectric não tem mecanismo de voz. Falta
+  conferir num aparelho, com vozes de pt-BR, en-GB e fr-FR.
+- [ ] O novo prompt ainda não foi testado com IAs reais. Falta conferir se ChatGPT,
+  Claude e Gemini respeitam os limites de palavras e a frequência de visuais.
 - [ ] O JSON Schema (`docs/schema/`) é mantido em paralelo ao modelo Kotlin. Os dois
   aceitam os exemplos e rejeitam os mesmos erros testados, mas não há teste automático
   que garanta a equivalência.
@@ -96,6 +104,10 @@ Em ordem. Cada item diz por que está nessa posição.
 | Vários arquivos JSON no pacote | Mais difícil para IAs produzirem de forma consistente; ver [ADR-0003](ADR/0003-json-unico-com-zip-opcional.md) |
 
 ## Questões em aberto
+
+- **Limite de palavras como aviso de importação**: hoje o validador não avisa sobre
+  cartões longos, porque cartões longos são uma escolha legítima ("Longos"). Se as IAs
+  ignorarem o pedido de cartões curtos, um aviso opcional pode ajudar.
 
 - **Ordem das opções**: hoje as opções aparecem na ordem do autor. Embaralhar evita que
   a posição da correta seja aprendida numa releitura, mas quebra cursos que usam

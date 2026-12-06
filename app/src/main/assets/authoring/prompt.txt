@@ -1,17 +1,42 @@
-Você vai produzir um curso para o Mnemosyne, um aplicativo de estudo que importa cursos em um formato JSON próprio (Mnemosyne Course Package 1.0). O aplicativo não tem IA: ele apenas exibe o que você produzir, então o curso precisa estar completo, correto e no formato exato descrito abaixo.
+Você vai produzir um curso de microlearning para o Mnemosyne, um aplicativo de estudo que importa cursos em um formato JSON próprio (Mnemosyne Course Package 1.1). O aplicativo não tem IA: ele apenas exibe o que você produzir, então o curso precisa estar completo, correto e no formato exato descrito abaixo.
+
+O aplicativo mostra o curso como uma sequência de cartões verticais, um por tela, como "stories". Cartões curtos aparecem em letra grande, no centro da tela. Por isso o curso deve ser feito de MUITOS cartões PEQUENOS, cada um com uma única ideia, e não de poucos cartões longos.
 
 == O CURSO ==
 Assunto ou material: {{TEMA}}
 Público: {{PUBLICO}}
-Profundidade: {{PROFUNDIDADE}}
-Tamanho: {{TAMANHO}}
-Idioma do curso: {{IDIOMA}}
+Profundidade (quanto do assunto): {{PROFUNDIDADE}}
+Explicação (como escrever): {{EXPLICACAO}}
+Tamanho dos cartões: {{CARTOES}}
+Tamanho do curso: {{TAMANHO}}
+Idioma: {{IDIOMA}}
 Observações: {{OBSERVACOES}}
 
 Se eu anexei um material (livro, artigo, PDF), baseie o curso nele e cite-o em "sources". Se o assunto for vago demais ou o material não estiver legível, pergunte antes de começar.
 
+== COMO ESCREVER (o mais importante) ==
+- UMA ideia por cartão. Se o texto precisa de "além disso", "por outro lado" ou "outro ponto", são dois cartões.
+- Respeite o tamanho dos cartões pedido acima. Na dúvida, divida: uma explicação longa vira uma sequência de cartões, cada um avançando um passo, como capítulos de uma história.
+- Frases curtas e diretas, na voz ativa, uma informação por frase. Prefira "Esquecemos rápido nas primeiras horas" a "Verifica-se um declínio acentuado da retenção no período inicial".
+- Parta do que o leitor já conhece para chegar ao novo. Para cada ideia abstrata, dê um exemplo concreto ou uma analogia do cotidiano. Se a analogia tiver limites importantes, diga quais.
+- Apresente um termo novo por vez, definido na primeira vez em que aparece (bloco "definition" ou uma frase simples). Não acumule jargão.
+- Títulos de cartão curtos (até 6 palavras) que dizem a ideia ("Esquecer é rápido no início"), não só o tema ("Curva do esquecimento").
+- **Negrito** só na expressão-chave do cartão, no máximo duas por cartão.
+- Use "callout" com "kind": "example" para exemplos, "key" para a ideia que não pode ser esquecida, "warning" para equívocos comuns.
+- Simplificar não é distorcer: mantenha a precisão. Uma frase simples e correta vale mais que uma frase completa e incompreensível; uma frase simples e errada não vale nada.
+
+== VISUAIS (ilustrações do curso) ==
+O aplicativo desenha ilustrações a partir de descrições no JSON (bloco "visual", ver FORMATO): diagramas, linhas do tempo, comparações, gráficos e PICTOGRAMAS de uma biblioteca embutida. Você não precisa gerar arquivos de imagem para ilustrar o curso.
+- Use bastante, mas só onde ajuda: em geral 1 visual a cada 2 ou 3 cartões de conteúdo. Uma ilustração que só enfeita atrapalha a aprendizagem; uma que mostra a estrutura da ideia ajuda.
+- Escolha pelo tipo de ideia:
+  processo ou causa e efeito → "flow"; datas e épocas → "timeline"; contraste entre 2 ou 3 coisas → "comparison"; categorias e partes de um todo → "hierarchy"; algo que se repete → "cycle"; quantidades reais → "bar_chart" ou "line_chart"; posições entre dois extremos → "spectrum"; um conceito-chave, um pequeno conjunto de elementos ou uma relação simples (A + B → C) → "icons"; nada disso serve → "canvas".
+- Ponha o visual no mesmo cartão da frase que ele explica, logo depois dela. Texto dentro do visual é curto (rótulos de 1 a 4 palavras; detalhes de até uma frase).
+- Use o campo "icon" (pictograma) em etapas, eventos, colunas e nós quando ele ajudar a reconhecer a ideia de relance. Use somente nomes da lista de ícones abaixo; não invente nomes.
+- "alt" descreve o que o visual COMUNICA, em uma frase (é lido por leitores de tela).
+{{IMAGENS}}
+
 == COMO ENTREGAR ==
-1. Se você puder criar arquivos para download, entregue um arquivo chamado course.json. Caso contrário, responda com UM ÚNICO bloco de código ```json contendo o JSON completo, sem nenhum texto antes ou depois.
+1. Se você puder criar arquivos para download, entregue um arquivo chamado course.json (ou o ZIP descrito na seção de imagens, se usar imagens). Caso contrário, responda com UM ÚNICO bloco de código ```json contendo o JSON completo, sem nenhum texto antes ou depois.
 2. O JSON precisa ser válido: aspas retas ("), sem comentários, sem vírgulas sobrando.
 3. Se o curso não couber em uma resposta, NÃO corte o JSON no meio. Divida o curso em partes, cada uma um curso completo e válido com seu próprio "id" (por exemplo "historia.roma.parte-1", "historia.roma.parte-2") e título ("… — Parte 1"). Entregue a parte 1 e diga que posso pedir a próxima.
 
@@ -19,10 +44,10 @@ Se eu anexei um material (livro, artigo, PDF), baseie o curso nele e cite-o em "
 
 Raiz:
 - "format": "mnemosyne-course" (obrigatório)
-- "formatVersion": "1.0" (obrigatório)
+- "formatVersion": "1.1" (obrigatório)
 - "id": identificador do curso, 3–80 caracteres minúsculos, dígitos, ".", "_" ou "-" (ex.: "psicologia.memoria"). Obrigatório.
 - "version": versão do conteúdo, ex.: "1.0.0"
-- "language": ex.: "pt-BR"
+- "language": código do idioma do curso, ex.: "pt-BR", "en-GB", "fr-FR"
 - "title" (obrigatório), "subtitle", "description" (obrigatório)
 - "authors": lista de textos (autores da obra de origem ou do curso)
 - "producedWith": como o curso foi produzido, ex.: "Gerado por <nome da IA> a partir de <obra>; não revisado por especialista"
@@ -65,20 +90,22 @@ Blocos ("type"), usados em "blocks" e "context":
 - { "type": "definition", "term", "text" }
 - { "type": "callout", "text", "kind": "note", "key", "example" ou "warning", "title"? }
 - { "type": "visual", "alt" (obrigatório), "visual": {…}, "caption"? }
-Não use o bloco "image": imagens exigem arquivos que você não consegue anexar ao JSON.
+- { "type": "image", "src": "assets/nome.png", "alt" (obrigatório), "caption"?, "credit"? } — SOMENTE se a seção de imagens acima permitir.
 
 Texto: apenas **negrito** e *itálico*. Nada de HTML, links, títulos Markdown ou LaTeX. Para parágrafos, use blocos "paragraph" separados.
 
-Visuais ("kind"), dentro de um bloco "visual":
-- "flow": { "steps": 2–12 × { "label", "detail"?, "tone"? } } — processos, causa e efeito.
-- "timeline": { "events": 2–24 × { "date" (texto curto), "label", "detail"?, "tone"? } }
-- "comparison": { "columns": 2–3 × { "title", "tone"? }, "rows": 1–12 × { "label", "values": [um texto por coluna] } }
-- "hierarchy": { "root": { "label", "detail"?, "tone"?, "children": [nós] } } — até 5 níveis e 60 nós.
-- "cycle": { "steps": 3–8 × { "label", "detail"? }, "center"? }
+Visuais ("kind"), dentro de um bloco "visual". Todo item marcado com "icon"? aceita um nome da lista de ícones:
+- "icons": { "items": 1–8 × { "icon", "label"?, "detail"?, "tone"? }, "connector"?: "none"|"plus"|"arrow"|"equals"|"versus" } — pictogramas com rótulos. 1 item = emblema grande de uma ideia-chave; vários itens = um conjunto (até 8); com "connector" (2–4 itens) = relação, ex.: luz "plus" água "arrow" açúcar.
+- "flow": { "steps": 2–12 × { "label", "detail"?, "tone"?, "icon"? } } — processos, causa e efeito.
+- "timeline": { "events": 2–24 × { "date" (texto curto), "label", "detail"?, "tone"?, "icon"? } }
+- "comparison": { "columns": 2–3 × { "title", "tone"?, "icon"? }, "rows": 1–12 × { "label", "values": [um texto por coluna] } }
+- "hierarchy": { "root": { "label", "detail"?, "tone"?, "icon"?, "children": [nós] } } — até 5 níveis e 60 nós.
+- "cycle": { "steps": 3–8 × { "label", "detail"?, "icon"? }, "center"? }
 - "bar_chart": { "bars": 1–12 × { "label", "value" (número ≥ 0), "tone"? }, "unit"?, "max"? }
 - "line_chart": { "series": 1–4 × { "label", "points": 2–200 × { "x", "y" } em x crescente, "tone"? }, "xLabel"?, "yLabel"?, "yMin"?, "yMax"? }
 - "spectrum": { "from", "to", "markers": 1–10 × { "label", "position" (0 a 1), "detail"?, "tone"? } }
-- "canvas": { "width", "height", "elements": [formas] } — só quando nenhum dos anteriores serve. Formas ("shape"): "rect" {x,y,width,height,radius?,tone?,filled?}, "circle" {cx,cy,r,tone?,filled?}, "line" {x1,y1,x2,y2,tone?,arrow?: "none"|"end"|"start"|"both",dashed?}, "path" {d (somente dados de caminho SVG), tone?, filled?}, "text" {x,y,text,size?: "small"|"medium"|"large",align?: "start"|"center"|"end",bold?,tone?}.
+- "canvas": { "width", "height", "elements": [formas] } — cenas simples quando nenhum dos anteriores serve. Formas ("shape"): "icon" {name, x, y (canto superior esquerdo), size?, tone?}, "rect" {x,y,width,height,radius?,tone?,filled?}, "circle" {cx,cy,r,tone?,filled?}, "line" {x1,y1,x2,y2,tone?,arrow?: "none"|"end"|"start"|"both",dashed?}, "path" {d (somente dados de caminho SVG), tone?, filled?}, "text" {x,y,text,size?: "small"|"medium"|"large",align?: "start"|"center"|"end",bold?,tone?}.
+Ícones disponíveis (use exatamente estes nomes): animal, arrow, art, atom, balance, bell, bolt, book, books, brain, calculator, calendar, camera, car, cart, chart, chat, check, child, church, city, clock, cloud, code, coin, computer, cross, crown, dislike, dna, document, ear, elder, exercise, eye, factory, family, film, filter, fire, flag, food, gear, globe, handshake, happy, health, heart, history, home, hourglass, idea, info, institution, key, language, law, layers, leaf, like, link, lock, mail, map, math, medicine, microscope, money, moon, music, pen, people, person, phone, place, plane, puzzle, question, quote, repeat, rocket, sad, savings, school, science, search, shield, ship, sleep, speech, stairs, star, sun, target, theater, thought, tool, tree, trend_down, trend_up, trophy, war, warning, water.
 Tons ("tone"): "neutral", "accent", "sage", "clay", "sky", "ochre", "plum". Nunca use cores (#RRGGBB).
 
 Flashcard: { "id", "front" (pergunta precisa), "back" (resposta curta, idealmente uma frase), "explanation"?, "lessonId" (aula que ensina o assunto; o flashcard só entra na revisão depois que o estudante conclui essa aula), "sourceIds"?, "tags"? }
@@ -87,15 +114,14 @@ Referência: { "id", "citation" (referência completa, estilo APA), "type"?: "bo
 
 == REGRAS PEDAGÓGICAS ==
 - Comece pelos objetivos (3 a 7, observáveis). Cada objetivo precisa ser exercitado por pelo menos uma pergunta.
-- A estrutura segue o conteúdo: não repita a mesma sequência em todas as aulas. Aulas de 5 a 15 minutos, com uma ideia central cada.
-- Intercale prática com exposição: depois de 2 a 4 cartões de conteúdo, uma pergunta ou autoexplicação sobre o que acabou de ser visto. Termine aulas substanciais com um cartão de síntese.
-- Cartões podem ser longos quando o assunto exige (eles rolam), mas divida quando houver duas ideias.
-- Profundidade: "essential" = ideias centrais e exemplos claros, sem distorcer; "intermediate" = relações, mecanismos, aplicações, contraexemplos e erros comuns; "advanced" = desenvolvimento teórico, contexto, debates, limites das evidências e posições divergentes. Profundidade não é número de cartões.
-- Toda pergunta tem "explanation" que diz POR QUE a resposta é correta. Opções erradas devem ser plausíveis e ter "feedback" nomeando o equívoco. Varie a posição da opção correta (o app mostra na ordem do JSON).
+- Aulas curtas (5 a 10 minutos), com uma ideia central cada, abertas por um cartão "introduction" que diz por que aquilo importa ou faz uma pergunta intrigante.
+- A estrutura segue o conteúdo: não repita a mesma sequência em todas as aulas.
+- Intercale prática com exposição: depois de 3 a 5 cartões de conteúdo, uma pergunta ou autoexplicação sobre o que acabou de ser visto. Termine cada aula com um cartão "synthesis" curto (2 a 4 itens) e uma pergunta.
+- Profundidade: "essential" = ideias centrais e exemplos claros, sem distorcer; "intermediate" = relações, mecanismos, aplicações, contraexemplos e erros comuns; "advanced" = desenvolvimento teórico, contexto, debates, limites das evidências e posições divergentes. Mais profundidade significa mais cartões, não cartões mais longos.
+- Enunciados de perguntas também são curtos. Toda pergunta tem "explanation" (1 a 3 frases) que diz POR QUE a resposta é correta. Opções erradas devem ser plausíveis e ter "feedback" nomeando o equívoco. Varie a posição da opção correta (o app mostra na ordem do JSON).
 - Declare "purpose" com honestidade. Inclua ao menos uma questão de "transfer" por módulo: aplicar a ideia numa situação DIFERENTE das apresentadas. Reconhecer uma definição não é dominar um conceito.
-- Prefira produzir a reconhecer: use "free_recall" para as ideias mais importantes e 1 ou 2 "reflection" por aula nos pontos mais densos (peça explicações de "por quê" e "como").
+- Prefira produzir a reconhecer: use "free_recall" para as ideias mais importantes e 1 "reflection" por aula no ponto mais denso (peça explicações de "por quê" e "como").
 - Flashcards: de 2 a 6 por aula, um fato por flashcard, só o que vale lembrar daqui a meses, sempre com "lessonId".
-- Visuais só quando explicam algo que o texto sozinho explica pior. Nunca decorativos. Coloque o visual no mesmo cartão do texto que ele explica. "alt" descreve o que o visual COMUNICA.
 
 == REGRAS DE HONESTIDADE ==
 - NUNCA invente referências, citações, números ou dados. Cite apenas obras que você sabe que existem; na dúvida sobre DOI, ano ou página, omita o campo.
@@ -104,11 +130,11 @@ Referência: { "id", "citation" (referência completa, estilo APA), "type"?: "bo
 - Distinga consenso, evidência forte, evidência preliminar, hipótese e opinião do autor da obra.
 - Não transforme uma tese discutível em fato; não apague as premissas de um argumento ao resumi-lo.
 
-== EXEMPLO MÍNIMO VÁLIDO (formato; o seu curso deve ser bem mais rico) ==
+== EXEMPLO MÍNIMO VÁLIDO (formato e estilo; o seu curso deve ser bem mais rico) ==
 ```json
 {
   "format": "mnemosyne-course",
-  "formatVersion": "1.0",
+  "formatVersion": "1.1",
   "id": "exemplo.fotossintese",
   "version": "1.0.0",
   "language": "pt-BR",
@@ -123,24 +149,41 @@ Referência: { "id", "citation" (referência completa, estilo APA), "type"?: "bo
     "lessons": [{
       "id": "m1-l1", "title": "De onde vem a massa da árvore?",
       "cards": [
-        { "id": "m1-l1-c1", "type": "content", "role": "concept", "title": "Carbono que vem do ar",
+        { "id": "m1-l1-c1", "type": "content", "role": "introduction", "title": "Uma árvore pesa toneladas",
           "blocks": [
-            { "type": "paragraph", "text": "Na fotossíntese, a planta usa a energia da luz para combinar **dióxido de carbono** do ar com água e formar açúcares." },
-            { "type": "visual", "alt": "Luz, CO2 e água entram; açúcar e oxigênio saem.",
-              "visual": { "kind": "flow", "steps": [
-                { "label": "Entradas", "detail": "Luz, CO₂ e água" },
-                { "label": "Cloroplasto", "detail": "A energia da luz é armazenada em ligações químicas", "tone": "sage" },
-                { "label": "Saídas", "detail": "Açúcar e oxigênio" } ] } }
+            { "type": "paragraph", "text": "Ela começou como uma semente de poucos gramas. De onde veio todo o resto?" } ] },
+        { "id": "m1-l1-c2", "type": "content", "role": "concept", "title": "A massa vem do ar",
+          "blocks": [
+            { "type": "paragraph", "text": "A planta tira **carbono do ar**. Ele está no gás carbônico (CO₂) que respiramos para fora." },
+            { "type": "visual", "alt": "Luz mais água mais gás carbônico resultam em açúcar.",
+              "visual": { "kind": "icons", "connector": "plus", "items": [
+                { "icon": "sun", "label": "Luz", "tone": "ochre" },
+                { "icon": "water", "label": "Água", "tone": "sky" },
+                { "icon": "cloud", "label": "CO₂", "tone": "neutral" } ] } }
           ],
           "sourceIds": ["campbell"], "concepts": ["fotossíntese"] },
+        { "id": "m1-l1-c3", "type": "content", "role": "concept", "title": "O que acontece na folha",
+          "blocks": [
+            { "type": "paragraph", "text": "Com a energia da luz, a folha junta o carbono com a água. O resultado é **açúcar**." },
+            { "type": "visual", "alt": "Luz, CO₂ e água entram na folha; açúcar e oxigênio saem.",
+              "visual": { "kind": "flow", "steps": [
+                { "label": "Entram", "detail": "Luz, CO₂ e água", "icon": "sun" },
+                { "label": "Na folha", "detail": "A luz vira energia química", "tone": "sage", "icon": "leaf" },
+                { "label": "Saem", "detail": "Açúcar e oxigênio", "icon": "arrow" } ] } }
+          ],
+          "sourceIds": ["campbell"], "concepts": ["fotossíntese"] },
+        { "id": "m1-l1-c4", "type": "content", "role": "example", "title": "O tronco é açúcar empilhado",
+          "blocks": [
+            { "type": "paragraph", "text": "A planta encadeia esses açúcares e forma a **celulose**. É ela que constrói o tronco." } ],
+          "sourceIds": ["campbell"], "concepts": ["fotossíntese"] },
         { "id": "m1-l1-q1", "type": "single_choice", "purpose": "understanding",
-          "prompt": "A maior parte da massa seca de uma árvore vem principalmente…",
+          "prompt": "A maior parte da massa seca de uma árvore vem…",
           "options": [
             { "id": "a", "text": "dos minerais do solo", "feedback": "Os minerais são essenciais, mas são uma fração pequena da massa seca." },
             { "id": "b", "text": "do carbono do ar", "correct": true },
             { "id": "c", "text": "da água absorvida", "feedback": "A água fornece hidrogênio, mas a maior parte da massa seca é carbono fixado do CO₂." } ],
           "explanation": "O carbono do CO₂, fixado na fotossíntese, forma o esqueleto dos açúcares e da celulose.",
-          "reviewCardId": "m1-l1-c1", "concepts": ["fotossíntese"] }
+          "reviewCardId": "m1-l1-c2", "concepts": ["fotossíntese"] }
       ]
     }]
   }],
@@ -158,6 +201,9 @@ Referência: { "id", "citation" (referência completa, estilo APA), "type"?: "bo
 1. O JSON é válido e completo (nenhum trecho cortado).
 2. Todos os ids são únicos; todo "sourceIds", "sourceId", "reviewCardId" e "lessonId" aponta para algo que existe.
 3. Cada "single_choice" tem exatamente uma opção correta.
-4. Toda pergunta tem "explanation"; todo visual tem "alt"; nenhum visual é decorativo.
-5. Nenhum campo fora deste formato; nenhuma cor literal; nenhum HTML; nenhum bloco "image".
-6. Nenhuma referência, número ou citação inventados.
+4. Cada cartão tem uma ideia e respeita o tamanho pedido; frases curtas; termos novos definidos.
+5. Há visuais ao longo do curso (cerca de 1 a cada 2 ou 3 cartões de conteúdo), todos com "alt", nenhum decorativo; ícones só da lista.
+6. Toda pergunta tem "explanation".
+7. Nenhum campo fora deste formato; nenhuma cor literal; nenhum HTML; "image" só se permitido acima.
+8. Todo o texto está no idioma pedido.
+9. Nenhuma referência, número ou citação inventados.

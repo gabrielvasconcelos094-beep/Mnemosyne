@@ -2,6 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Mnemosyne requests no permissions: no network, no storage permission.
          Files are opened through the Storage Access Framework. -->
+    <!-- Lets the app find the device's text-to-speech engine ("Ouvir" in the reader). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:name=".MnemosyneApplication"
         android:allowBackup="false"

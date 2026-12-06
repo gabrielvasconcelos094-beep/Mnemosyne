@@ -14,7 +14,13 @@ import kotlinx.serialization.json.JsonClassDiscriminator
 sealed interface Visual
 
 @Serializable
-data class FlowStep(val label: String, val detail: String? = null, val tone: Tone? = null)
+data class FlowStep(
+    val label: String,
+    val detail: String? = null,
+    val tone: Tone? = null,
+    /** Name from [IconLibrary] (format 1.1). */
+    val icon: String? = null,
+)
 
 @Serializable
 @SerialName("flow")
@@ -26,6 +32,7 @@ data class TimelineEvent(
     val label: String,
     val detail: String? = null,
     val tone: Tone? = null,
+    val icon: String? = null,
 )
 
 @Serializable
@@ -33,7 +40,7 @@ data class TimelineEvent(
 data class TimelineVisual(val events: List<TimelineEvent>) : Visual
 
 @Serializable
-data class ComparisonColumn(val title: String, val tone: Tone? = null)
+data class ComparisonColumn(val title: String, val tone: Tone? = null, val icon: String? = null)
 
 @Serializable
 data class ComparisonRow(val label: String, val values: List<String>)
@@ -51,6 +58,7 @@ data class HierarchyNode(
     val detail: String? = null,
     val tone: Tone? = null,
     val children: List<HierarchyNode> = emptyList(),
+    val icon: String? = null,
 )
 
 @Serializable
@@ -58,7 +66,7 @@ data class HierarchyNode(
 data class HierarchyVisual(val root: HierarchyNode) : Visual
 
 @Serializable
-data class CycleStep(val label: String, val detail: String? = null)
+data class CycleStep(val label: String, val detail: String? = null, val icon: String? = null)
 
 @Serializable
 @SerialName("cycle")
@@ -101,6 +109,35 @@ data class SpectrumVisual(
     val from: String,
     val to: String,
     val markers: List<SpectrumMarker>,
+) : Visual
+
+@Serializable
+data class IconItem(
+    /** Name from [IconLibrary]. */
+    val icon: String,
+    val label: String? = null,
+    val detail: String? = null,
+    val tone: Tone? = null,
+)
+
+@Serializable
+enum class IconConnector {
+    @SerialName("none") NONE,
+    @SerialName("plus") PLUS,
+    @SerialName("arrow") ARROW,
+    @SerialName("equals") EQUALS,
+    @SerialName("versus") VERSUS,
+}
+
+/**
+ * Pictograms with short labels (format 1.1): a single emblem for a key idea, a small set
+ * of related things, or a compact relation such as "A + B → C" when [connector] is set.
+ */
+@Serializable
+@SerialName("icons")
+data class IconsVisual(
+    val items: List<IconItem>,
+    val connector: IconConnector = IconConnector.NONE,
 ) : Visual
 
 /**
@@ -184,5 +221,15 @@ data class TextElement(
     val size: TextSize = TextSize.MEDIUM,
     val align: TextAlign = TextAlign.START,
     val bold: Boolean = false,
+    val tone: Tone? = null,
+) : CanvasElement
+
+/** A built-in pictogram (format 1.1); ([x], [y]) is its top-left corner. */
+@Serializable
+@SerialName("icon")
+data class IconElement(
+    val name: String,
+    val x: Double, val y: Double,
+    val size: Double = 48.0,
     val tone: Tone? = null,
 ) : CanvasElement

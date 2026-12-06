@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "mnemosyne-course-1.0.schema.json",
-  "title": "Mnemosyne Course Package — course.json, formato 1.0",
+  "$id": "mnemosyne-course-1.1.schema.json",
+  "title": "Mnemosyne Course Package — course.json, formato 1.1",
   "description": "Estrutura de um curso do Mnemosyne. O schema verifica forma e tipos; o aplicativo faz verificações adicionais (unicidade de IDs, referências entre cartões, exatamente uma opção correta em escolha única, existência das imagens, validade dos caminhos de desenho). Consulte docs/COURSE_PACKAGE_SPEC.md.",
   "type": "object",
   "additionalProperties": false,
@@ -565,6 +565,9 @@
                       "ochre",
                       "plum"
                     ]
+                  },
+                  "icon": {
+                    "$ref": "#/$defs/iconName"
                   }
                 },
                 "required": [
@@ -618,6 +621,9 @@
                       "ochre",
                       "plum"
                     ]
+                  },
+                  "icon": {
+                    "$ref": "#/$defs/iconName"
                   }
                 },
                 "required": [
@@ -662,6 +668,9 @@
                       "ochre",
                       "plum"
                     ]
+                  },
+                  "icon": {
+                    "$ref": "#/$defs/iconName"
                   }
                 },
                 "required": [
@@ -745,6 +754,9 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 600
+                  },
+                  "icon": {
+                    "$ref": "#/$defs/iconName"
                   }
                 },
                 "required": [
@@ -970,6 +982,89 @@
             "markers"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "icons"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "icon": {
+                    "$ref": "#/$defs/iconName"
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "detail": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "tone": {
+                    "enum": [
+                      "neutral",
+                      "accent",
+                      "sage",
+                      "clay",
+                      "sky",
+                      "ochre",
+                      "plum"
+                    ]
+                  }
+                },
+                "required": [
+                  "icon"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "connector": {
+              "enum": [
+                "none",
+                "plus",
+                "arrow",
+                "equals",
+                "versus"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "items"
+          ],
+          "additionalProperties": false,
+          "if": {
+            "properties": {
+              "connector": {
+                "enum": [
+                  "plus",
+                  "arrow",
+                  "equals",
+                  "versus"
+                ]
+              }
+            },
+            "required": [
+              "connector"
+            ]
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "minItems": 2,
+                "maxItems": 4
+              }
+            }
+          }
         },
         {
           "type": "object",
@@ -1231,6 +1326,46 @@
             "text"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "shape": {
+              "const": "icon"
+            },
+            "name": {
+              "$ref": "#/$defs/iconName"
+            },
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "size": {
+              "type": "number",
+              "minimum": 4,
+              "maximum": 2000
+            },
+            "tone": {
+              "enum": [
+                "neutral",
+                "accent",
+                "sage",
+                "clay",
+                "sky",
+                "ochre",
+                "plum"
+              ]
+            }
+          },
+          "required": [
+            "shape",
+            "name",
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -1263,6 +1398,9 @@
           "items": {
             "$ref": "#/$defs/hierarchyNode"
           }
+        },
+        "icon": {
+          "$ref": "#/$defs/iconName"
         }
       },
       "required": [
@@ -1805,6 +1943,115 @@
           ],
           "additionalProperties": false
         }
+      ]
+    },
+    "iconName": {
+      "description": "Nome de um ícone da biblioteca embutida no aplicativo. Nomes desconhecidos são aceitos pelo app com aviso (o ícone é omitido); este esquema os recusa para ajudar o autor.",
+      "enum": [
+        "animal",
+        "arrow",
+        "art",
+        "atom",
+        "balance",
+        "bell",
+        "bolt",
+        "book",
+        "books",
+        "brain",
+        "calculator",
+        "calendar",
+        "camera",
+        "car",
+        "cart",
+        "chart",
+        "chat",
+        "check",
+        "child",
+        "church",
+        "city",
+        "clock",
+        "cloud",
+        "code",
+        "coin",
+        "computer",
+        "cross",
+        "crown",
+        "dislike",
+        "dna",
+        "document",
+        "ear",
+        "elder",
+        "exercise",
+        "eye",
+        "factory",
+        "family",
+        "film",
+        "filter",
+        "fire",
+        "flag",
+        "food",
+        "gear",
+        "globe",
+        "handshake",
+        "happy",
+        "health",
+        "heart",
+        "history",
+        "home",
+        "hourglass",
+        "idea",
+        "info",
+        "institution",
+        "key",
+        "language",
+        "law",
+        "layers",
+        "leaf",
+        "like",
+        "link",
+        "lock",
+        "mail",
+        "map",
+        "math",
+        "medicine",
+        "microscope",
+        "money",
+        "moon",
+        "music",
+        "pen",
+        "people",
+        "person",
+        "phone",
+        "place",
+        "plane",
+        "puzzle",
+        "question",
+        "quote",
+        "repeat",
+        "rocket",
+        "sad",
+        "savings",
+        "school",
+        "science",
+        "search",
+        "shield",
+        "ship",
+        "sleep",
+        "speech",
+        "stairs",
+        "star",
+        "sun",
+        "target",
+        "theater",
+        "thought",
+        "tool",
+        "tree",
+        "trend_down",
+        "trend_up",
+        "trophy",
+        "war",
+        "warning",
+        "water"
       ]
     }
   }

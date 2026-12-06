@@ -1,4 +1,4 @@
-# Especificação do produto — Mnemosyne 0.1
+# Especificação do produto — Mnemosyne 0.2
 
 ## Propósito
 
@@ -73,8 +73,17 @@ sessão de revisão e o editor de flashcards abrem em tela cheia, sem as abas.
 
 O app não gera cursos; ele prepara o pedido para uma IA externa.
 
-- Formulário: assunto ou material, público, profundidade (essencial, intermediário,
-  aprofundado), tamanho (curto, médio, longo) e observações.
+- Formulário: assunto ou material, público e observações, mais estas escolhas:
+  - **idioma do curso**: português (Brasil, padrão), inglês britânico ou americano,
+    francês, espanhol, alemão ou italiano. Fora do português, o estudante informa o
+    próprio nível (A2, B1–B2, C1 ou "leio bem"), e o prompt pede vocabulário e frases
+    nesse nível, sem traduzir o curso;
+  - **explicação**: acessível (padrão), equilibrada ou técnica;
+  - **tamanho dos cartões**: curtos (padrão, microlearning), médios ou longos;
+  - **profundidade**: essencial, intermediário ou aprofundado;
+  - **tamanho do curso**: curto, médio ou longo;
+  - **ilustrações**: só os visuais do app (padrão) ou também imagens em arquivo, para
+    IAs que executam código e entregam um `.mnemosyne` (ZIP).
 - **Copiar prompt** / **Enviar para um app**: o prompt contém o formato completo, as
   regras pedagógicas e de honestidade, um exemplo válido e uma lista de conferência.
   Cursos longos são pedidos em partes, cada parte um curso importável.
@@ -115,7 +124,14 @@ O app não gera cursos; ele prepara o pedido para uma IA externa.
   - um cartão longo rola por dentro, e o gesto só troca de cartão quando o texto chega
     ao fim;
   - a posição é salva a cada troca de cartão, e a aula reabre onde parou.
+- **Cartões curtos** (até 45 palavras, só parágrafos e no máximo um visual) aparecem
+  em letra 20% maior, centralizados na altura da tela.
 - **Ações no cartão**:
+  - **Ouvir**: lê o cartão em voz alta com o mecanismo de voz do próprio Android, no
+    idioma do curso. Lê título, texto e o `alt` dos visuais; numa pergunta, o enunciado
+    e as opções, mas nunca a ordem correta de uma ordenação. Para ao trocar de cartão.
+    Se o aparelho não tiver voz para o idioma, o app avisa. Nada é enviado à internet
+    pelo app (a qualidade e a disponibilidade da voz dependem do mecanismo instalado);
   - marcador (marcar/remover);
   - menu "Criar flashcard deste cartão", que abre o editor com a frente pré-preenchida
     a partir do título.

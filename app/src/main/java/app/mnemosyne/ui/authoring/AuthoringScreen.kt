@@ -63,10 +63,18 @@ fun AuthoringScreen(onBack: () -> Unit) {
     var notes by rememberSaveable { mutableStateOf("") }
     var depth by rememberSaveable { mutableStateOf(CoursePrompt.Depth.INTERMEDIATE) }
     var size by rememberSaveable { mutableStateOf(CoursePrompt.Size.MEDIUM) }
+    var explanation by rememberSaveable { mutableStateOf(CoursePrompt.Explanation.ACCESSIBLE) }
+    var cardLength by rememberSaveable { mutableStateOf(CoursePrompt.CardLength.SHORT) }
+    var language by rememberSaveable { mutableStateOf(CoursePrompt.Language.PT_BR) }
+    var languageLevel by rememberSaveable { mutableStateOf(CoursePrompt.LanguageLevel.INTERMEDIATE) }
+    var images by rememberSaveable { mutableStateOf(CoursePrompt.Images.BUILT_IN) }
     var copied by remember { mutableStateOf(false) }
     var showPrompt by rememberSaveable { mutableStateOf(false) }
 
-    val prompt = CoursePrompt.build(template, CoursePrompt.Request(topic, audience, depth, size, notes = notes))
+    val prompt = CoursePrompt.build(
+        template,
+        CoursePrompt.Request(topic, audience, depth, size, explanation, cardLength, language, languageLevel, images, notes),
+    )
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -100,15 +108,30 @@ fun AuthoringScreen(onBack: () -> Unit) {
                 placeholder = { Text("Ex.: estudante de Direito no 2º ano") },
                 modifier = Modifier.fillMaxWidth(),
             )
-            Text("Profundidade", style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CoursePrompt.Depth.entries.forEach { d -> FilterChip(selected = d == depth, onClick = { depth = d }, label = { Text(d.label) }) }
+            Choice("Idioma do curso", CoursePrompt.Language.entries, language, { language = it }, { it.label })
+            if (language != CoursePrompt.Language.PT_BR) {
+                Choice(
+                    "Seu nível nesse idioma", CoursePrompt.LanguageLevel.entries, languageLevel, { languageLevel = it }, { it.label },
+                    hint = "A IA ajusta o vocabulário e as frases ao seu nível. A interface do app continua em português.",
+                )
             }
-            Text("Tamanho", style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CoursePrompt.Size.entries.forEach { s -> FilterChip(selected = s == size, onClick = { size = s }, label = { Text(s.label) }) }
-            }
-            Text(size.description.substringAfter("— ").replaceFirstChar { it.uppercase() } + ".", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Choice(
+                "Explicação", CoursePrompt.Explanation.entries, explanation, { explanation = it }, { it.label },
+                hint = explanation.hint + " Muda o jeito de escrever, não o conteúdo.",
+            )
+            Choice("Tamanho dos cartões", CoursePrompt.CardLength.entries, cardLength, { cardLength = it }, { it.label }, hint = cardLength.hint)
+            Choice(
+                "Profundidade", CoursePrompt.Depth.entries, depth, { depth = it }, { it.label },
+                hint = "Quanto do assunto o curso cobre. Mais profundidade traz mais cartões, não cartões mais longos.",
+            )
+            Choice(
+                "Tamanho do curso", CoursePrompt.Size.entries, size, { size = it }, { it.label },
+                hint = size.description.substringAfter("— ").replaceFirstChar { it.uppercase() } + ".",
+            )
+            Choice(
+                "Ilustrações", CoursePrompt.Images.entries, images, { images = it }, { it.label },
+                hint = images.hint + if (images == CoursePrompt.Images.BUILT_IN) " Diagramas, gráficos e pictogramas desenhados pelo próprio app." else " A IA entrega um arquivo .mnemosyne; use “Importar arquivo”.",
+            )
             OutlinedTextField(
                 value = notes, onValueChange = { notes = it.take(2_000) },
                 label = { Text("Observações (opcional)") },
@@ -159,6 +182,24 @@ fun AuthoringScreen(onBack: () -> Unit) {
             )
             Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+@Composable
+private fun <T> Choice(
+    title: String,
+    options: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    label: (T) -> String,
+    hint: String? = null,
+) {
+    Column(Modifier.padding(top = 4.dp)) {
+        Text(title, style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            options.forEach { o -> FilterChip(selected = o == selected, onClick = { onSelect(o) }, label = { Text(label(o)) }) }
+        }
+        hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 

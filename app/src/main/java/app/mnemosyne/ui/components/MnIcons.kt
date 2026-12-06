@@ -36,6 +36,8 @@ object MnIcons {
     val Up = icon("up", "M6.5 14.5 12 9l5.5 5.5")
     val Down = icon("down", "M6.5 9.5 12 15l5.5-5.5")
     val Lightbulb = icon("hint", "M9 17.5h6", "M10 20h4", "M12 3.5a5.5 5.5 0 0 0-3.3 9.9c.5.4.8 1 .8 1.6v.5h5v-.5c0-.6.3-1.2.8-1.6A5.5 5.5 0 0 0 12 3.5z")
+    val Listen = icon("listen", "M4.5 9.5h3.2l4.3-3.8v12.6l-4.3-3.8H4.5z", "M15.3 9.2a4 4 0 0 1 0 5.6", "M17.8 6.7a7.5 7.5 0 0 1 0 10.6")
+    val Stop = icon("stop", "M7.5 7.5h9v9h-9z", filled = true)
     val Flashcard = icon("flashcard", "M4.5 6.5h15v11h-15z", "M8.5 12h7")
     val StarLine = icon("star_line", "M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z")
     val Sources = icon("sources", "M6 4.5h9.5L19 8v11.5H6z", "M15 4.5V8.5h4", "M9 12.5h7", "M9 15.5h5")

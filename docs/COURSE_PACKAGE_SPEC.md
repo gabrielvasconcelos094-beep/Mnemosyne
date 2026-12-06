@@ -1,8 +1,8 @@
-# Especificação do formato de pacote — Mnemosyne Course Package 1.0
+# Especificação do formato de pacote — Mnemosyne Course Package 1.1
 
 - **Identificador do formato**: `mnemosyne-course`
-- **Versão do formato**: `1.0`
-- **Esquema formal**: [`schema/mnemosyne-course-1.0.schema.json`](schema/mnemosyne-course-1.0.schema.json)
+- **Versão do formato**: `1.1` (pacotes `1.0` continuam aceitos; ver [§9](#9-versionamento-do-formato-e-migrações))
+- **Esquema formal**: [`schema/mnemosyne-course-1.1.schema.json`](schema/mnemosyne-course-1.1.schema.json)
   (JSON Schema, draft 2020-12)
 - **Implementação de referência**: módulo `:coursepackage` (`PackageReader`,
   `PackageValidator`)
@@ -86,7 +86,7 @@ O ZIP continua existindo para transportar imagens.
 |---|---|---|---|
 | `$schema` | string | não | URL ou caminho do esquema (ignorado) |
 | `format` | `"mnemosyne-course"` | **sim** | |
-| `formatVersion` | `"MAIOR.MENOR"` | **sim** | `"1.0"` nesta especificação |
+| `formatVersion` | `"MAIOR.MENOR"` | **sim** | `"1.1"` nesta especificação (`"1.0"` também é aceito) |
 | `id` | string | **sim** | Identificador estável do curso |
 | `version` | string | não (`"1.0.0"`) | Versão do *conteúdo*, como `1.2.0`. Mostrada ao estudante e comparada na atualização |
 | `language` | string | não (`"pt-BR"`) | Tag BCP 47 |
@@ -334,8 +334,21 @@ O formato segue **MAIOR.MENOR**.
 - O pacote original é guardado como foi importado. A migração acontece a cada leitura,
   de modo que um backup antigo continua restaurável.
 
-A versão 1.0 é a primeira, por isso o registro de migrações está vazio. O mecanismo é
-testado com uma migração fictícia.
+O registro de migrações está vazio: a 1.1 só acrescenta itens opcionais, então um
+pacote 1.0 é lido como está. O mecanismo é testado com uma migração fictícia.
+
+### Mudanças da 1.1
+
+Todas opcionais:
+
+- novo visual `icons` (pictogramas com rótulos, com `connector` opcional);
+- campo `icon` em etapas de `flow` e `cycle`, eventos de `timeline`, colunas de
+  `comparison` e nós de `hierarchy`;
+- nova forma `icon` no `canvas`.
+
+Os ícones vêm de uma biblioteca embutida no app; o pacote só escolhe o nome. Um nome
+desconhecido gera o aviso `visual.icon_unknown` e o visual é desenhado sem esse ícone.
+Um app 1.0 recusaria o tipo `icons` (tipo novo), mas ignoraria o campo `icon`.
 
 ## 10. Limites
 
@@ -363,7 +376,7 @@ avisos.
 ```json
 {
   "format": "mnemosyne-course",
-  "formatVersion": "1.0",
+  "formatVersion": "1.1",
   "id": "exemplo.fotossintese",
   "version": "1.0.0",
   "language": "pt-BR",

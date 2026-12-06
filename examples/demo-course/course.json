@@ -1,6 +1,6 @@
 {
   "format": "mnemosyne-course",
-  "formatVersion": "1.0",
+  "formatVersion": "1.1",
   "id": "mnemosyne.demo.fundamentos-da-memoria",
   "version": "1.0.0",
   "language": "pt-BR",
@@ -202,6 +202,43 @@
                   "text": "Logo depois de ler, o texto parece claro e familiar. Essa sensação de **fluência** é fácil de confundir com saber."
                 },
                 {
+                  "type": "visual",
+                  "alt": "Reconhecer, com o texto à vista, não é o mesmo que lembrar, sem olhar.",
+                  "visual": {
+                    "kind": "icons",
+                    "connector": "versus",
+                    "items": [
+                      {
+                        "icon": "eye",
+                        "label": "Reconhecer",
+                        "detail": "com o texto à vista",
+                        "tone": "ochre"
+                      },
+                      {
+                        "icon": "brain",
+                        "label": "Lembrar",
+                        "detail": "sem olhar",
+                        "tone": "accent"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sourceIds": [
+                "dunlosky2013"
+              ],
+              "concepts": [
+                "fluência",
+                "metacognição"
+              ]
+            },
+            {
+              "type": "content",
+              "id": "l1-fluencia-teste",
+              "role": "application",
+              "title": "O teste real é recuperar",
+              "blocks": [
+                {
                   "type": "paragraph",
                   "text": "Mas reconhecer algo quando ele está na sua frente é diferente de **lembrar** quando ele não está. Reler reforça o reconhecimento; o teste real é recuperar sem olhar."
                 },
@@ -297,13 +334,49 @@
               "type": "content",
               "id": "l2-efeito",
               "role": "concept",
-              "title": "O efeito de testagem",
+              "title": "Prática de recuperação",
               "blocks": [
                 {
                   "type": "definition",
                   "term": "Prática de recuperação",
                   "text": "Tentar trazer à mente uma informação sem consultá-la — respondendo perguntas, escrevendo de memória ou explicando em voz alta."
                 },
+                {
+                  "type": "visual",
+                  "alt": "Três formas de praticar a recuperação: responder perguntas, escrever de memória e explicar em voz alta.",
+                  "visual": {
+                    "kind": "icons",
+                    "items": [
+                      {
+                        "icon": "question",
+                        "label": "Responder perguntas"
+                      },
+                      {
+                        "icon": "pen",
+                        "label": "Escrever de memória"
+                      },
+                      {
+                        "icon": "speech",
+                        "label": "Explicar em voz alta"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sourceIds": [
+                "roediger2006",
+                "carpenter2022"
+              ],
+              "concepts": [
+                "prática de recuperação"
+              ]
+            },
+            {
+              "type": "content",
+              "id": "l2-estudo",
+              "role": "example",
+              "title": "Reler ou se testar?",
+              "blocks": [
                 {
                   "type": "paragraph",
                   "text": "Em um estudo bem conhecido, estudantes leram textos e depois ou os **releram** ou fizeram **testes de recordação livre**. Num teste após 5 minutos, quem releu se saiu melhor. Após 2 dias e após 1 semana, a vantagem foi de quem se testou."
@@ -1078,19 +1151,23 @@
                     "steps": [
                       {
                         "label": "Responder",
-                        "detail": "De preferência sem consultar."
+                        "detail": "De preferência sem consultar.",
+                        "icon": "pen"
                       },
                       {
-                        "label": "Ver o resultado"
+                        "label": "Ver o resultado",
+                        "icon": "check"
                       },
                       {
                         "label": "Entender o porquê",
                         "detail": "A explicação é a parte que ensina.",
-                        "tone": "accent"
+                        "tone": "accent",
+                        "icon": "idea"
                       },
                       {
                         "label": "Tentar de novo mais tarde",
-                        "tone": "sage"
+                        "tone": "sage",
+                        "icon": "repeat"
                       }
                     ]
                   }
@@ -1188,6 +1265,50 @@
               "concepts": [
                 "técnicas de estudo",
                 "metacognição"
+              ]
+            },
+            {
+              "type": "content",
+              "id": "l4-ciclo",
+              "role": "application",
+              "title": "Juntando as peças",
+              "blocks": [
+                {
+                  "type": "paragraph",
+                  "text": "Uma sessão de estudo pode seguir este ciclo, que reúne o que o curso mostrou."
+                },
+                {
+                  "type": "visual",
+                  "alt": "Ciclo de estudo: ler, recuperar sem olhar, conferir com feedback e voltar ao assunto dias depois.",
+                  "visual": {
+                    "kind": "cycle",
+                    "center": "Sessão de estudo",
+                    "steps": [
+                      {
+                        "label": "Ler",
+                        "icon": "book"
+                      },
+                      {
+                        "label": "Lembrar sem olhar",
+                        "icon": "brain"
+                      },
+                      {
+                        "label": "Conferir",
+                        "icon": "check"
+                      },
+                      {
+                        "label": "Voltar dias depois",
+                        "icon": "calendar"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sourceIds": [
+                "dunlosky2013"
+              ],
+              "concepts": [
+                "técnicas de estudo"
               ]
             },
             {

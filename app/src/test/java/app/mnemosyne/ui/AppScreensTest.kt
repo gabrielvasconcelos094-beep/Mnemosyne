@@ -1,6 +1,9 @@
 package app.mnemosyne.ui
 
 import android.content.Context
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -178,6 +181,46 @@ class AppScreensTest {
         compose.onNodeWithText("Próximo", substring = true).performClick()
         compose.waitForIdle()
         shot("31_reader_sepia_2")
+    }
+
+    /** Every built-in pictogram on one sheet, and each kind of icons visual, for visual review. */
+    @Test
+    fun iconLibraryAndIconsVisuals() {
+        val names = app.mnemosyne.coursepackage.model.IconLibrary.names.sorted()
+        val perRow = 8
+        val elements = names.flatMapIndexed { i, name ->
+            val x = (i % perRow) * 60.0
+            val y = (i / perRow) * 64.0
+            listOf(
+                app.mnemosyne.coursepackage.model.IconElement(name, x + 14, y + 4, size = 32.0, tone = app.mnemosyne.coursepackage.model.Tone.entries[i % 7]),
+                app.mnemosyne.coursepackage.model.TextElement(x + 30, y + 52, name, size = app.mnemosyne.coursepackage.model.TextSize.SMALL, align = app.mnemosyne.coursepackage.model.TextAlign.CENTER),
+            )
+        }
+        val sheet = app.mnemosyne.coursepackage.model.CanvasVisual(perRow * 60.0, ((names.size + perRow - 1) / perRow) * 64.0, elements)
+        val json = """[
+            {"kind": "icons", "items": [{"icon": "idea", "label": "Uma ideia-chave", "detail": "Um emblema grande para o conceito central."}]},
+            {"kind": "icons", "connector": "plus", "items": [{"icon": "sun", "label": "Luz"}, {"icon": "water", "label": "Água", "tone": "sky"}, {"icon": "cloud", "label": "CO₂"}]},
+            {"kind": "icons", "items": [{"icon": "book", "label": "Ler"}, {"icon": "brain", "label": "Lembrar"}, {"icon": "check", "label": "Conferir"}, {"icon": "calendar", "label": "Espaçar"}, {"icon": "unknown_icon", "label": "Sem ícone"}]},
+            {"kind": "hierarchy", "root": {"label": "Memória", "icon": "brain", "children": [{"label": "Curto prazo", "icon": "clock"}, {"label": "Longo prazo", "icon": "books"}]}},
+            {"kind": "comparison", "columns": [{"title": "Reler", "icon": "eye"}, {"title": "Testar-se", "icon": "question"}], "rows": [{"label": "Sensação", "values": ["Fluência", "Esforço"]}]},
+            {"kind": "timeline", "events": [{"date": "1885", "label": "Ebbinghaus", "icon": "person"}, {"date": "2006", "label": "Efeito de testagem", "icon": "science"}]}
+        ]"""
+        val visuals = app.mnemosyne.coursepackage.PackageFormat.strictJson.decodeFromString(
+            kotlinx.serialization.builtins.ListSerializer(app.mnemosyne.coursepackage.model.Visual.serializer()), json,
+        )
+        val showSheet = androidx.compose.runtime.mutableStateOf(true)
+        themed {
+            androidx.compose.foundation.layout.Column(
+                androidx.compose.ui.Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(20.dp),
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(28.dp),
+            ) {
+                if (showSheet.value) app.mnemosyne.ui.visual.VisualView(app.mnemosyne.coursepackage.model.VisualBlock("Todos os ícones", sheet))
+                else visuals.forEach { app.mnemosyne.ui.visual.VisualView(app.mnemosyne.coursepackage.model.VisualBlock("Visual", it)) }
+            }
+        }
+        shot("40_icon_library")
+        compose.runOnIdle { showSheet.value = false }
+        shot("41_icons_visuals")
     }
 
     /** Walks every card of every lesson of the demo, answering questions along the way. */

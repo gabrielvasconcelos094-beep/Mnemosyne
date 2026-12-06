@@ -40,9 +40,36 @@ fun ContentCard.isStatement(): Boolean =
     role == CardRole.QUOTE || (role == CardRole.INTRODUCTION && blocks.size <= 2) ||
         (blocks.size == 1 && blocks[0] is QuoteBlock)
 
+/** Words of running text in the card (visual labels excluded). */
+fun ContentCard.wordCount(): Int = blocks.sumOf { b ->
+    fun words(t: String) = t.split(Regex("\\s+")).count { it.isNotBlank() }
+    when (b) {
+        is HeadingBlock -> words(b.text)
+        is ParagraphBlock -> words(b.text)
+        is ListBlock -> b.items.sumOf { words(it) }
+        is QuoteBlock -> words(b.text)
+        is DefinitionBlock -> words(b.term) + words(b.text)
+        is CalloutBlock -> words(b.text)
+        is ImageBlock, is VisualBlock -> 0
+    }
+}
+
+/**
+ * A short card made of a few sentences (and possibly one visual): shown with larger text
+ * and centred vertically, so one small idea fills the screen instead of a dense page.
+ */
+fun ContentCard.isShort(): Boolean =
+    blocks.any { it is ParagraphBlock } &&
+        blocks.all { it is ParagraphBlock || it is VisualBlock || it is ImageBlock } &&
+        blocks.count { it is VisualBlock || it is ImageBlock } <= 1 &&
+        wordCount() <= SHORT_CARD_WORDS
+
+const val SHORT_CARD_WORDS = 45
+
 @Composable
 fun ContentCardView(card: ContentCard, courseId: String, sources: Map<String, Source>) {
     val statement = card.isStatement()
+    val lead = !statement && card.isShort()
     val synthesis = card.role == CardRole.SYNTHESIS
     Column(Modifier.fillMaxWidth(), horizontalAlignment = if (statement) Alignment.CenterHorizontally else Alignment.Start) {
         Labels.role(card.role)?.let {
@@ -60,7 +87,7 @@ fun ContentCardView(card: ContentCard, courseId: String, sources: Map<String, So
         }
         val body = @Composable {
             Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                card.blocks.forEach { BlockView(it, courseId, sources, centered = statement) }
+                card.blocks.forEach { BlockView(it, courseId, sources, centered = statement, lead = lead) }
             }
         }
         if (synthesis) {
@@ -89,11 +116,15 @@ fun SourceNote(ids: List<String>, sources: Map<String, Source>) {
 }
 
 @Composable
-fun BlockView(block: Block, courseId: String, sources: Map<String, Source>, centered: Boolean = false) {
+fun BlockView(block: Block, courseId: String, sources: Map<String, Source>, centered: Boolean = false, lead: Boolean = false) {
     val tones = LocalTones.current
     when (block) {
         is HeadingBlock -> Text(block.text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-        is ParagraphBlock -> MarkupText(block.text, style = MaterialTheme.typography.bodyLarge.copy(textAlign = if (centered) TextAlign.Center else TextAlign.Start))
+        is ParagraphBlock -> {
+            val base = MaterialTheme.typography.bodyLarge
+            val style = if (lead) base.copy(fontSize = base.fontSize * 1.2f, lineHeight = base.lineHeight * 1.2f) else base
+            MarkupText(block.text, style = style.copy(textAlign = if (centered) TextAlign.Center else TextAlign.Start))
+        }
         is ListBlock -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             block.items.forEachIndexed { i, item ->
                 Bullet(item, marker = if (block.style == ListStyle.NUMBER) "${i + 1}." else "•", style = MaterialTheme.typography.bodyLarge)

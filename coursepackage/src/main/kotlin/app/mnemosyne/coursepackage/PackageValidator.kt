@@ -257,11 +257,13 @@ class PackageValidator(private val limits: ContentLimits = ContentLimits()) {
             }
             when (v) {
                 is FlowVisual -> {
+                    v.steps.forEachIndexed { i, s -> icon(s.icon, "$path.steps[$i].icon") }
                     count(v.steps.size, 2..12, "Etapas do fluxo")
                     v.steps.forEachIndexed { i, s -> shortText(s.label, "$path.steps[$i].label", required = true); s.detail?.let { shortText(it, "$path.steps[$i].detail", max = 600) } }
                 }
                 is TimelineVisual -> {
                     count(v.events.size, 2..24, "Eventos da linha do tempo")
+                    v.events.forEachIndexed { i, e -> icon(e.icon, "$path.events[$i].icon") }
                     v.events.forEachIndexed { i, e ->
                         shortText(e.date, "$path.events[$i].date", required = true, max = 40)
                         shortText(e.label, "$path.events[$i].label", required = true)
@@ -271,7 +273,7 @@ class PackageValidator(private val limits: ContentLimits = ContentLimits()) {
                 is ComparisonVisual -> {
                     count(v.columns.size, 2..3, "Colunas da comparação")
                     count(v.rows.size, 1..12, "Linhas da comparação")
-                    v.columns.forEachIndexed { i, col -> shortText(col.title, "$path.columns[$i].title", required = true, max = 80) }
+                    v.columns.forEachIndexed { i, col -> shortText(col.title, "$path.columns[$i].title", required = true, max = 80); icon(col.icon, "$path.columns[$i].icon") }
                     v.rows.forEachIndexed { i, r ->
                         shortText(r.label, "$path.rows[$i].label", required = true, max = 120)
                         if (r.values.size != v.columns.size) c.error("visual.comparison_row", "$path.rows[$i].values", "Cada linha precisa de um valor por coluna (${v.columns.size}); há ${r.values.size}.")
@@ -282,6 +284,7 @@ class PackageValidator(private val limits: ContentLimits = ContentLimits()) {
                     var nodes = 0
                     fun walk(n: HierarchyNode, p: String, depth: Int) {
                         nodes++
+                        icon(n.icon, "$p.icon")
                         shortText(n.label, "$p.label", required = true, max = 120)
                         n.detail?.let { shortText(it, "$p.detail", max = 400) }
                         if (depth > limits.maxHierarchyDepth) {
@@ -295,6 +298,7 @@ class PackageValidator(private val limits: ContentLimits = ContentLimits()) {
                 }
                 is CycleVisual -> {
                     count(v.steps.size, 3..8, "Etapas do ciclo")
+                    v.steps.forEachIndexed { i, s -> icon(s.icon, "$path.steps[$i].icon") }
                     v.center?.let { shortText(it, "$path.center", max = 60) }
                     v.steps.forEachIndexed { i, s -> shortText(s.label, "$path.steps[$i].label", required = true, max = 60); s.detail?.let { shortText(it, "$path.steps[$i].detail", max = 400) } }
                 }
@@ -329,7 +333,23 @@ class PackageValidator(private val limits: ContentLimits = ContentLimits()) {
                         if (!m.position.isFinite() || m.position !in 0.0..1.0) c.error("visual.spectrum_position", "$path.markers[$i].position", "position deve estar entre 0 e 1.")
                     }
                 }
+                is IconsVisual -> {
+                    if (v.connector == IconConnector.NONE) count(v.items.size, 1..8, "Ícones")
+                    else count(v.items.size, 2..4, "Ícones ligados por \"connector\"")
+                    v.items.forEachIndexed { i, item ->
+                        icon(item.icon, "$path.items[$i].icon")
+                        item.label?.let { shortText(it, "$path.items[$i].label", max = 80) }
+                        item.detail?.let { shortText(it, "$path.items[$i].detail", max = 300) }
+                    }
+                }
                 is CanvasVisual -> canvas(v, path)
+            }
+        }
+
+        /** Unknown icon names are not fatal: the app draws the visual without that icon. */
+        fun icon(name: String?, path: String) {
+            if (name != null && name !in IconLibrary.names) {
+                c.warning("visual.icon_unknown", path, "Ícone \"${name.take(40)}\" não existe na biblioteca do aplicativo e será omitido.")
             }
         }
 
@@ -348,6 +368,7 @@ class PackageValidator(private val limits: ContentLimits = ContentLimits()) {
                     is LineElement -> listOf(e.x1, e.y1, e.x2, e.y2)
                     is TextElement -> listOf(e.x, e.y)
                     is PathElement -> emptyList()
+                    is IconElement -> listOf(e.x, e.y, e.size)
                 }
                 if (numbers.any { !it.isFinite() || kotlin.math.abs(it) > 100_000 }) c.error("visual.canvas_number", p, "Coordenadas devem ser números finitos.")
                 when (e) {
@@ -359,6 +380,10 @@ class PackageValidator(private val limits: ContentLimits = ContentLimits()) {
                         else try { PathData.parse(e.d) } catch (ex: PathData.PathDataException) {
                             c.error("visual.path_invalid", "$p.d", "Dados de caminho inválidos: ${ex.message}.")
                         }
+                    }
+                    is IconElement -> {
+                        if (e.size !in 4.0..2_000.0) c.error("visual.canvas_negative", "$p.size", "O tamanho do ícone deve estar entre 4 e 2000.")
+                        icon(e.name, "$p.name")
                     }
                     is LineElement -> Unit
                 }
