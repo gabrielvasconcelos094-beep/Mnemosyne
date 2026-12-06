@@ -213,11 +213,12 @@ class PackageReaderTest {
     @Test
     fun `the demo course in examples is valid`() {
         val demo = File("../examples/demo-course/course.json")
-        if (!demo.exists()) return
+        assertTrue("examples/demo-course/course.json não encontrado", demo.exists())
         val dir = demo.parentFile
         val entries = dir.walkTopDown().filter { it.isFile }.associate { it.relativeTo(dir).invariantSeparatorsPath to it.readBytes() }
         val result = read(Fixtures.zip(entries))
         assertTrue(result.issues.joinToString("\n"), result is PackageReader.Result.Success)
-        assertFalse(result.issues.joinToString("\n"), result.issues.any { it.severity == Severity.WARNING && it.code.startsWith("pedagogy.") })
+        // The demo is the reference example for authors: it must not produce any warning.
+        assertTrue(result.issues.joinToString("\n"), result.issues.isEmpty())
     }
 }

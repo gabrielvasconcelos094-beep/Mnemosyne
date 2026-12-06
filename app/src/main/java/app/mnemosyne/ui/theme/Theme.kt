@@ -2,6 +2,7 @@ package app.mnemosyne.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -225,7 +226,10 @@ fun MnemosyneTheme(
             colorScheme = colors,
             typography = typography(readingFont == ReadingFont.SERIF),
             shapes = MnemosyneShapes,
-            content = content,
-        )
+        ) {
+            // Default text colour for screens drawn outside a Surface (reader, review):
+            // without it, text would fall back to black, unreadable in the dark theme.
+            CompositionLocalProvider(LocalContentColor provides colors.onBackground, content = content)
+        }
     }
 }

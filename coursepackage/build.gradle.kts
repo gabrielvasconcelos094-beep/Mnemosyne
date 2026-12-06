@@ -22,3 +22,11 @@ dependencies {
     api(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)
 }
+
+// The test suite validates the example packages in /examples; declare them as inputs so
+// editing a demo course re-runs the tests.
+tasks.test {
+    inputs.dir(rootProject.layout.projectDirectory.dir("examples"))
+        .withPropertyName("examples")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}

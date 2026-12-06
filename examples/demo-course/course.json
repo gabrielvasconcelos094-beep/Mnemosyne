@@ -1,0 +1,1386 @@
+{
+  "format": "mnemosyne-course",
+  "formatVersion": "1.0",
+  "id": "mnemosyne.demo.fundamentos-da-memoria",
+  "version": "1.0.0",
+  "language": "pt-BR",
+  "title": "Fundamentos da memória",
+  "subtitle": "Como lembramos, por que esquecemos e como estudar melhor",
+  "description": "Curso de demonstração do Mnemosyne. Em quatro aulas curtas, apresenta achados bem estabelecidos da psicologia da aprendizagem — esquecimento, prática de recuperação, espaçamento, intercalação, autoexplicação, feedback e calibração — com perguntas, flashcards e referências.",
+  "authors": [
+    "Equipe Mnemosyne"
+  ],
+  "producedWith": "Escrito para demonstrar o formato; referências conferidas manualmente.",
+  "discipline": "Psicologia da aprendizagem",
+  "category": "psychology",
+  "depth": "essential",
+  "estimatedMinutes": 40,
+  "objectives": [
+    "Explicar por que esquecer é esperado e como isso orienta o estudo.",
+    "Usar prática de recuperação e espaçamento no próprio estudo.",
+    "Avaliar a própria confiança comparando-a com o desempenho."
+  ],
+  "prerequisites": [],
+  "tags": [
+    "memória",
+    "aprendizagem",
+    "estudo"
+  ],
+  "cover": {
+    "tone": "accent",
+    "image": "assets/capa.png"
+  },
+  "modules": [
+    {
+      "id": "memoria",
+      "title": "Como lembramos e esquecemos",
+      "summary": "O esquecimento e o poder de recuperar.",
+      "lessons": [
+        {
+          "id": "esquecer-e-normal",
+          "title": "Esquecer é normal",
+          "estimatedMinutes": 8,
+          "summary": "O que a curva do esquecimento mostra — e o que ela não mostra.",
+          "objectives": [
+            "Descrever a forma típica da curva do esquecimento.",
+            "Explicar por que reler logo após estudar engana."
+          ],
+          "cards": [
+            {
+              "type": "content",
+              "id": "l1-abertura",
+              "role": "introduction",
+              "title": "Quase tudo o que lemos, esquecemos",
+              "blocks": [
+                {
+                  "type": "paragraph",
+                  "text": "E isso não é defeito. Esquecer é a regra, não a exceção. A pergunta útil não é *como não esquecer*, mas *como estudar sabendo que vamos esquecer*."
+                }
+              ]
+            },
+            {
+              "type": "content",
+              "id": "l1-ebbinghaus",
+              "role": "context",
+              "title": "Um experimento consigo mesmo",
+              "blocks": [
+                {
+                  "type": "paragraph",
+                  "text": "No fim do século XIX, o alemão **Hermann Ebbinghaus** decorou centenas de listas de sílabas sem sentido e mediu quanto tempo levava para reaprendê-las depois de intervalos diferentes."
+                },
+                {
+                  "type": "image",
+                  "src": "assets/silabas.png",
+                  "alt": "Doze sílabas sem sentido em caixas, como DAX, BOK, YAT e ZUP.",
+                  "caption": "Sílabas sem sentido evitam que o significado ajude a lembrar.",
+                  "credit": "Ilustração do curso de demonstração"
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Usar sílabas sem significado era uma escolha deliberada: assim, o que ele já sabia interferia menos na medida."
+                }
+              ],
+              "sourceIds": [
+                "ebbinghaus1885"
+              ],
+              "concepts": [
+                "curva do esquecimento"
+              ]
+            },
+            {
+              "type": "content",
+              "id": "l1-curva",
+              "role": "concept",
+              "title": "A curva do esquecimento",
+              "blocks": [
+                {
+                  "type": "definition",
+                  "term": "Curva do esquecimento",
+                  "text": "Descrição de como a retenção diminui com o tempo depois do estudo: a queda é **rápida no início** e fica **mais lenta** depois."
+                },
+                {
+                  "type": "visual",
+                  "alt": "Gráfico ilustrativo: a retenção cai depressa nas primeiras horas e depois se estabiliza. Uma segunda curva, após uma revisão, cai mais devagar.",
+                  "visual": {
+                    "kind": "line_chart",
+                    "xLabel": "dias desde o estudo",
+                    "yLabel": "retenção (ilustrativa)",
+                    "yMin": 0,
+                    "yMax": 100,
+                    "series": [
+                      {
+                        "label": "sem revisão",
+                        "tone": "clay",
+                        "points": [
+                          {
+                            "x": 0,
+                            "y": 100
+                          },
+                          {
+                            "x": 0.5,
+                            "y": 62
+                          },
+                          {
+                            "x": 1,
+                            "y": 50
+                          },
+                          {
+                            "x": 2,
+                            "y": 42
+                          },
+                          {
+                            "x": 4,
+                            "y": 36
+                          },
+                          {
+                            "x": 7,
+                            "y": 31
+                          }
+                        ]
+                      },
+                      {
+                        "label": "com revisão no dia 1",
+                        "tone": "sage",
+                        "points": [
+                          {
+                            "x": 1,
+                            "y": 100
+                          },
+                          {
+                            "x": 2,
+                            "y": 80
+                          },
+                          {
+                            "x": 4,
+                            "y": 70
+                          },
+                          {
+                            "x": 7,
+                            "y": 63
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "caption": "Valores esquemáticos, não dados de um estudo. A forma geral segue Ebbinghaus (1885) e a replicação de Murre e Dros (2015)."
+                },
+                {
+                  "type": "callout",
+                  "kind": "warning",
+                  "text": "A forma da curva depende muito do material, da pessoa e de como se mede a lembrança. Os números exatos não se transferem para outros contextos.",
+                  "title": "Cuidado com os números"
+                }
+              ],
+              "sourceIds": [
+                "ebbinghaus1885",
+                "murre2015"
+              ],
+              "concepts": [
+                "curva do esquecimento"
+              ]
+            },
+            {
+              "type": "true_false",
+              "id": "l1-q-forma",
+              "prompt": "Segundo a curva do esquecimento, perdemos a lembrança em ritmo constante: a mesma quantidade a cada dia.",
+              "purpose": "understanding",
+              "answer": false,
+              "explanation": "Falso. A queda é mais rápida logo após o estudo e desacelera com o tempo. É por isso que uma revisão cedo costuma render mais do que parece.",
+              "reviewCardId": "l1-curva",
+              "concepts": [
+                "curva do esquecimento"
+              ]
+            },
+            {
+              "type": "content",
+              "id": "l1-fluencia",
+              "role": "theory",
+              "title": "A ilusão da fluência",
+              "blocks": [
+                {
+                  "type": "paragraph",
+                  "text": "Logo depois de ler, o texto parece claro e familiar. Essa sensação de **fluência** é fácil de confundir com saber."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Mas reconhecer algo quando ele está na sua frente é diferente de **lembrar** quando ele não está. Reler reforça o reconhecimento; o teste real é recuperar sem olhar."
+                },
+                {
+                  "type": "callout",
+                  "kind": "key",
+                  "text": "Feche o material e tente explicar o que acabou de ler. O que você não consegue dizer é o que ainda não aprendeu.",
+                  "title": "Para experimentar"
+                }
+              ],
+              "sourceIds": [
+                "dunlosky2013"
+              ],
+              "concepts": [
+                "fluência",
+                "metacognição"
+              ]
+            },
+            {
+              "type": "single_choice",
+              "id": "l1-q-fluencia",
+              "prompt": "Ana releu o capítulo três vezes e sente que domina o assunto. O que é mais provável?",
+              "purpose": "application",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Ela pode estar confundindo familiaridade com domínio; um teste sem consulta mostraria melhor.",
+                  "correct": true,
+                  "feedback": "Isso. A sensação de fluência não é uma boa medida de aprendizagem."
+                },
+                {
+                  "id": "b",
+                  "text": "Três releituras garantem a retenção por algumas semanas.",
+                  "correct": false,
+                  "feedback": "Nenhum número de releituras garante retenção; e reler está entre as técnicas de menor utilidade na revisão de Dunlosky e colegas."
+                },
+                {
+                  "id": "c",
+                  "text": "Se ela sente que sabe, provavelmente sabe: a sensação é um bom guia.",
+                  "correct": false,
+                  "feedback": "A sensação de saber é justamente o que costuma enganar depois de reler."
+                }
+              ],
+              "explanation": "Reler aumenta a familiaridade com o texto, mas familiaridade não garante que ela consiga lembrar sem o material. Testar-se é a forma de conferir.",
+              "reviewCardId": "l1-fluencia",
+              "concepts": [
+                "fluência",
+                "metacognição"
+              ]
+            },
+            {
+              "type": "content",
+              "id": "l1-sintese",
+              "role": "synthesis",
+              "title": "Para levar",
+              "blocks": [
+                {
+                  "type": "list",
+                  "items": [
+                    "Esquecer é rápido no começo e mais lento depois.",
+                    "Reler cria familiaridade, que pode se passar por domínio.",
+                    "O teste honesto é tentar lembrar sem olhar."
+                  ],
+                  "style": "bullet"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "recuperar-para-lembrar",
+          "title": "Recuperar para lembrar",
+          "estimatedMinutes": 10,
+          "summary": "Por que tentar lembrar ensina mais do que reler.",
+          "objectives": [
+            "Explicar o efeito de testagem.",
+            "Distinguir prática de recuperação de releitura."
+          ],
+          "cards": [
+            {
+              "type": "content",
+              "id": "l2-abertura",
+              "role": "introduction",
+              "title": "Lembrar é uma forma de estudar",
+              "blocks": [
+                {
+                  "type": "paragraph",
+                  "text": "Um teste costuma ser visto como *medida* do que se aprendeu. Mas o ato de recuperar uma informação também *muda* a memória."
+                }
+              ]
+            },
+            {
+              "type": "content",
+              "id": "l2-efeito",
+              "role": "concept",
+              "title": "O efeito de testagem",
+              "blocks": [
+                {
+                  "type": "definition",
+                  "term": "Prática de recuperação",
+                  "text": "Tentar trazer à mente uma informação sem consultá-la — respondendo perguntas, escrevendo de memória ou explicando em voz alta."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Em um estudo bem conhecido, estudantes leram textos e depois ou os **releram** ou fizeram **testes de recordação livre**. Num teste após 5 minutos, quem releu se saiu melhor. Após 2 dias e após 1 semana, a vantagem foi de quem se testou."
+                },
+                {
+                  "type": "callout",
+                  "kind": "warning",
+                  "text": "O benefício de se testar aparece sobretudo **depois de um tempo**. No curto prazo, reler pode parecer — e até ser — melhor. É fácil tirar a conclusão errada."
+                }
+              ],
+              "sourceIds": [
+                "roediger2006",
+                "carpenter2022"
+              ],
+              "concepts": [
+                "prática de recuperação"
+              ]
+            },
+            {
+              "type": "content",
+              "id": "l2-comparacao",
+              "role": "comparison",
+              "title": "Reler ou testar-se?",
+              "blocks": [
+                {
+                  "type": "visual",
+                  "alt": "Tabela comparando releitura e prática de recuperação em esforço, sensação imediata, retenção posterior e informação sobre o que falta.",
+                  "visual": {
+                    "kind": "comparison",
+                    "columns": [
+                      {
+                        "title": "Reler",
+                        "tone": "clay"
+                      },
+                      {
+                        "title": "Testar-se",
+                        "tone": "sage"
+                      }
+                    ],
+                    "rows": [
+                      {
+                        "label": "Esforço",
+                        "values": [
+                          "Baixo",
+                          "Maior"
+                        ]
+                      },
+                      {
+                        "label": "Sensação logo depois",
+                        "values": [
+                          "De domínio",
+                          "De dificuldade"
+                        ]
+                      },
+                      {
+                        "label": "Retenção dias depois",
+                        "values": [
+                          "Menor, em geral",
+                          "Maior, em geral"
+                        ]
+                      },
+                      {
+                        "label": "Mostra o que falta?",
+                        "values": [
+                          "Pouco",
+                          "Sim: os erros aparecem"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sourceIds": [
+                "dunlosky2013",
+                "roediger2006"
+              ],
+              "concepts": [
+                "prática de recuperação",
+                "fluência"
+              ]
+            },
+            {
+              "type": "single_choice",
+              "id": "l2-q-plano",
+              "prompt": "Faltam duas semanas para uma prova. Qual plano tende a favorecer a lembrança no dia da prova?",
+              "purpose": "application",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Reler os resumos todas as noites da última semana.",
+                  "correct": false,
+                  "feedback": "Reler é pouco eficaz e concentra o estudo no fim."
+                },
+                {
+                  "id": "b",
+                  "text": "Responder perguntas sem consulta em vários dias, conferindo as respostas depois.",
+                  "correct": true,
+                  "feedback": "Isso: recuperar sem olhar, com feedback, distribuído no tempo."
+                },
+                {
+                  "id": "c",
+                  "text": "Sublinhar os pontos principais e reler só o que foi sublinhado.",
+                  "correct": false,
+                  "feedback": "Sublinhar foi classificado como de baixa utilidade na revisão de Dunlosky e colegas."
+                },
+                {
+                  "id": "d",
+                  "text": "Estudar tudo na véspera, quando a memória está mais fresca.",
+                  "correct": false,
+                  "feedback": "Concentrar o estudo pode funcionar no dia seguinte, mas favorece pouco a retenção mais longa."
+                }
+              ],
+              "explanation": "Tentar lembrar, conferir e repetir isso em dias diferentes junta dois efeitos: recuperação e espaçamento.",
+              "reviewCardId": "l2-efeito",
+              "concepts": [
+                "prática de recuperação"
+              ]
+            },
+            {
+              "type": "free_recall",
+              "id": "l2-q-explicar",
+              "prompt": "Sem voltar aos cartões: o que é prática de recuperação e por que um teste logo após reler pode enganar?",
+              "purpose": "recall",
+              "modelAnswer": "Prática de recuperação é tentar trazer a informação à mente sem consultá-la. Um teste logo após reler pode enganar porque, no curto prazo, reler pode dar resultados iguais ou melhores; a vantagem de se testar aparece depois de dias.",
+              "criteria": [
+                "Define recuperação como lembrar sem consultar.",
+                "Menciona que a vantagem aparece com o passar do tempo.",
+                "Nota que o resultado imediato pode favorecer a releitura."
+              ],
+              "explanation": "Comparar sua resposta com a de referência é, em si, uma forma de feedback.",
+              "reviewCardId": "l2-efeito",
+              "concepts": [
+                "prática de recuperação"
+              ]
+            },
+            {
+              "type": "reflection",
+              "id": "l2-reflexao",
+              "concepts": [
+                "prática de recuperação"
+              ],
+              "prompt": "Pense em como você estuda hoje. Onde, na sua rotina, caberia uma tentativa de lembrar antes de reler?",
+              "hint": "Pode ser algo pequeno: fechar o livro ao fim de cada seção e dizer em voz alta o que ela afirmava.",
+              "modelAnswer": "Ao terminar cada seção de um capítulo, fecho o livro e escrevo três frases sobre o que li. Só depois reabro para conferir o que esqueci ou entendi errado.",
+              "criteria": [
+                "Descreve um momento concreto da rotina.",
+                "Inclui conferir a resposta depois de tentar lembrar."
+              ]
+            },
+            {
+              "type": "content",
+              "id": "l2-sintese",
+              "role": "synthesis",
+              "title": "Para levar",
+              "blocks": [
+                {
+                  "type": "list",
+                  "items": [
+                    "Recuperar uma informação fortalece a memória dela.",
+                    "O ganho aparece sobretudo depois de dias.",
+                    "Errar ao tentar lembrar é informativo — desde que você confira a resposta."
+                  ],
+                  "style": "bullet"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "estudo",
+      "title": "Estudar ao longo do tempo",
+      "summary": "Espaçar, intercalar, explicar e conferir.",
+      "lessons": [
+        {
+          "id": "espacar-e-intercalar",
+          "title": "Espaçar e intercalar",
+          "estimatedMinutes": 10,
+          "summary": "Distribuir o estudo no tempo e misturar tipos de problema.",
+          "objectives": [
+            "Explicar o efeito de espaçamento.",
+            "Diferenciar prática em blocos de prática intercalada."
+          ],
+          "cards": [
+            {
+              "type": "content",
+              "id": "l3-espacamento",
+              "role": "concept",
+              "title": "O efeito de espaçamento",
+              "blocks": [
+                {
+                  "type": "definition",
+                  "term": "Prática espaçada",
+                  "text": "Distribuir as sessões de estudo de um mesmo conteúdo ao longo do tempo, em vez de concentrá-las em uma só."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Com o mesmo tempo total de estudo, sessões separadas por intervalos tendem a produzir lembrança mais duradoura do que uma sessão concentrada. É um dos achados mais replicados da psicologia da aprendizagem."
+                },
+                {
+                  "type": "visual",
+                  "alt": "Linha do tempo de um plano de estudo espaçado: estudo no dia 1 e revisões nos dias 2, 5, 12 e 30.",
+                  "visual": {
+                    "kind": "timeline",
+                    "events": [
+                      {
+                        "date": "Dia 1",
+                        "label": "Primeiro estudo",
+                        "tone": "accent"
+                      },
+                      {
+                        "date": "Dia 2",
+                        "label": "Primeira revisão",
+                        "detail": "Tentar lembrar antes de reler."
+                      },
+                      {
+                        "date": "Dia 5",
+                        "label": "Segunda revisão"
+                      },
+                      {
+                        "date": "Dia 12",
+                        "label": "Terceira revisão"
+                      },
+                      {
+                        "date": "Dia 30",
+                        "label": "Revisão de manutenção",
+                        "tone": "sage"
+                      }
+                    ]
+                  },
+                  "caption": "Exemplo de calendário. Os intervalos crescem à medida que a lembrança fica mais estável."
+                }
+              ],
+              "sourceIds": [
+                "carpenter2022",
+                "dunlosky2013"
+              ],
+              "concepts": [
+                "espaçamento"
+              ]
+            },
+            {
+              "type": "content",
+              "id": "l3-intervalos",
+              "role": "illustration",
+              "title": "Intervalos que crescem",
+              "blocks": [
+                {
+                  "type": "paragraph",
+                  "text": "Sistemas de revisão espaçada, como o do Mnemosyne, agendam cada flashcard conforme suas respostas: se você lembra com facilidade, o próximo intervalo é maior; se esquece, ele encurta."
+                },
+                {
+                  "type": "visual",
+                  "alt": "Gráfico de barras com um exemplo de intervalos crescentes até cada revisão: 2, 5, 12, 27 e 60 dias.",
+                  "visual": {
+                    "kind": "bar_chart",
+                    "unit": "dias",
+                    "bars": [
+                      {
+                        "label": "1ª revisão",
+                        "value": 2
+                      },
+                      {
+                        "label": "2ª revisão",
+                        "value": 5
+                      },
+                      {
+                        "label": "3ª revisão",
+                        "value": 12
+                      },
+                      {
+                        "label": "4ª revisão",
+                        "value": 27
+                      },
+                      {
+                        "label": "5ª revisão",
+                        "value": 60,
+                        "tone": "sage"
+                      }
+                    ]
+                  },
+                  "caption": "Exemplo hipotético de um flashcard lembrado sempre com facilidade. Os intervalos reais dependem das suas respostas."
+                },
+                {
+                  "type": "callout",
+                  "kind": "note",
+                  "text": "O Mnemosyne usa o algoritmo FSRS. Ele estima a probabilidade de você lembrar de cada cartão e agenda a revisão para quando ela deve cair até a retenção escolhida nas configurações.",
+                  "title": "No Mnemosyne"
+                }
+              ],
+              "concepts": [
+                "espaçamento"
+              ]
+            },
+            {
+              "type": "multiple_choice",
+              "id": "l3-q-espacar",
+              "prompt": "Quais destas práticas aplicam o espaçamento? Selecione todas as corretas.",
+              "purpose": "understanding",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Revisar o vocabulário de uma língua por 10 minutos em dias alternados.",
+                  "correct": true,
+                  "feedback": "Mesmo conteúdo, sessões separadas: espaçamento."
+                },
+                {
+                  "id": "b",
+                  "text": "Estudar um capítulo por 4 horas seguidas no domingo.",
+                  "correct": false,
+                  "feedback": "Isso é prática concentrada, mesmo que longa."
+                },
+                {
+                  "id": "c",
+                  "text": "Rever as anotações de uma aula na semana seguinte e de novo no mês seguinte.",
+                  "correct": true,
+                  "feedback": "Retornos separados por intervalos crescentes."
+                },
+                {
+                  "id": "d",
+                  "text": "Ler o resumo três vezes seguidas antes de dormir.",
+                  "correct": false,
+                  "feedback": "Repetições seguidas na mesma sessão não são espaçadas."
+                }
+              ],
+              "explanation": "Espaçar é voltar ao mesmo conteúdo em momentos separados. Estudar muitas horas seguidas, ou só na véspera, concentra o estudo.",
+              "reviewCardId": "l3-espacamento",
+              "concepts": [
+                "espaçamento"
+              ]
+            },
+            {
+              "type": "content",
+              "id": "l3-intercalar",
+              "role": "concept",
+              "title": "Intercalar tipos de problema",
+              "blocks": [
+                {
+                  "type": "paragraph",
+                  "text": "Em **prática em blocos**, você resolve vários problemas do mesmo tipo seguidos (AAA BBB CCC). Em **prática intercalada**, os tipos se misturam (ABC BCA CAB)."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Misturar obriga a decidir, a cada problema, *qual* procedimento usar — algo que a prática em blocos esconde, porque a resposta está implícita na sequência."
+                },
+                {
+                  "type": "visual",
+                  "alt": "Comparação esquemática: em blocos, a sequência é A A A B B B C C C; intercalada, é A B C B C A C A B.",
+                  "visual": {
+                    "kind": "canvas",
+                    "width": 360,
+                    "height": 150,
+                    "elements": [
+                      {
+                        "shape": "text",
+                        "x": 0,
+                        "y": 22,
+                        "text": "Em blocos",
+                        "size": "small",
+                        "bold": true
+                      },
+                      {
+                        "shape": "rect",
+                        "x": 100,
+                        "y": 6,
+                        "width": 22,
+                        "height": 22,
+                        "radius": 5,
+                        "tone": "accent"
+                      },
+                      {
+                        "shape": "rect",
+                        "x": 128,
+                        "y": 6,
+                        "width": 22,
+                        "height": 22,
+                        "radius": 5,
+                        "tone": "accent"
+                      },
+                      {
+                        "shape": "rect",
+                        "x": 156,
+                        "y": 6,
+                        "width": 22,
+                        "height": 22,
+                        "radius": 5,
+                        "tone": "accent"
+                      },
+                      {
+                        "shape": "rect",
+                        "x": 184,
+                        "y": 6,
+                        "width": 22,
+                        "height": 22,
+                        "radius": 5,
+                        "tone": "clay"
+                      },
+                      {
+                        "shape": "rect",
+                        "x": 212,
+                        "y": 6,
+                        "width": 22,
+                        "height": 22,
+                        "radius": 5,
+                        "tone": "clay"
+                      },
+                      {
+                        "shape": "rect",
+                        "x": 240,
+                        "y": 6,
+                        "width": 22,
+                        "height": 22,
+                        "radius": 5,
+                        "tone": "clay"
+                      },
+                      {
+                        "shape": "rect",
+                        "x": 268,
+                        "y": 6,
+                        "width": 22,
+                        "height": 22,
+                        "radius": 5,
+                        "tone": "sage"
+                      },
+                      {
+                        "shape": "rect",
+                        "x": 296,
+                        "y": 6,
+                        "width": 22,
+                        "height": 22,
+                        "radius": 5,
+                        "tone": "sage"
+                      },
+                      {
+                        "shape": "rect",
+                        "x": 324,
+                        "y": 6,
+                        "width": 22,
+                        "height": 22,
+                        "radius": 5,
+                        "tone": "sage"
+                      },
+                      {
+                        "shape": "text",
+                        "x": 0,
+                        "y": 82,
+                        "text": "Intercalada",
+                        "size": "small",
+                        "bold": true
+                      },
+                      {
+                        "shape": "rect",
+                        "x": 100,
+                        "y": 66,
+                        "width": 22,
+                        "height": 22,
+                        "radius": 5,
+                        "tone": "accent"
+                      },
+                      {
+                        "shape": "rect",
+                        "x": 128,
+                        "y": 66,
+                        "width": 22,
+                        "height": 22,
+                        "radius": 5,
+                        "tone": "clay"
+                      },
+                      {
+                        "shape": "rect",
+                        "x": 156,
+                        "y": 66,
+                        "width": 22,
+                        "height": 22,
+                        "radius": 5,
+                        "tone": "sage"
+                      },
+                      {
+                        "shape": "rect",
+                        "x": 184,
+                        "y": 66,
+                        "width": 22,
+                        "height": 22,
+                        "radius": 5,
+                        "tone": "clay"
+                      },
+                      {
+                        "shape": "rect",
+                        "x": 212,
+                        "y": 66,
+                        "width": 22,
+                        "height": 22,
+                        "radius": 5,
+                        "tone": "sage"
+                      },
+                      {
+                        "shape": "rect",
+                        "x": 240,
+                        "y": 66,
+                        "width": 22,
+                        "height": 22,
+                        "radius": 5,
+                        "tone": "accent"
+                      },
+                      {
+                        "shape": "rect",
+                        "x": 268,
+                        "y": 66,
+                        "width": 22,
+                        "height": 22,
+                        "radius": 5,
+                        "tone": "sage"
+                      },
+                      {
+                        "shape": "rect",
+                        "x": 296,
+                        "y": 66,
+                        "width": 22,
+                        "height": 22,
+                        "radius": 5,
+                        "tone": "accent"
+                      },
+                      {
+                        "shape": "rect",
+                        "x": 324,
+                        "y": 66,
+                        "width": 22,
+                        "height": 22,
+                        "radius": 5,
+                        "tone": "clay"
+                      },
+                      {
+                        "shape": "line",
+                        "x1": 100,
+                        "y1": 120,
+                        "x2": 346,
+                        "y2": 120,
+                        "arrow": "end",
+                        "tone": "neutral"
+                      },
+                      {
+                        "shape": "text",
+                        "x": 223,
+                        "y": 142,
+                        "text": "ordem dos exercícios",
+                        "size": "small",
+                        "align": "center",
+                        "tone": "neutral"
+                      }
+                    ]
+                  },
+                  "caption": "Cada cor é um tipo de problema."
+                },
+                {
+                  "type": "callout",
+                  "kind": "note",
+                  "text": "As evidências para a intercalação são mais fortes em matemática e na aprendizagem de categorias, e ela foi classificada como de utilidade moderada. Ela também tende a parecer mais difícil durante o estudo.",
+                  "title": "Limites"
+                }
+              ],
+              "sourceIds": [
+                "dunlosky2013",
+                "carpenter2022"
+              ],
+              "concepts": [
+                "intercalação"
+              ]
+            },
+            {
+              "type": "ordering",
+              "id": "l3-q-ordem",
+              "prompt": "Coloque os passos de uma sessão de revisão bem planejada na ordem em que fazem mais sentido.",
+              "purpose": "application",
+              "items": [
+                {
+                  "id": "tentar",
+                  "text": "Tentar lembrar a resposta sem olhar"
+                },
+                {
+                  "id": "conferir",
+                  "text": "Conferir com a resposta correta"
+                },
+                {
+                  "id": "avaliar",
+                  "text": "Avaliar honestamente quão bem lembrou"
+                },
+                {
+                  "id": "agendar",
+                  "text": "Deixar a próxima revisão para daqui a alguns dias"
+                }
+              ],
+              "explanation": "Primeiro se tenta lembrar, depois se confere; o feedback corrige erros, e o agendamento da próxima revisão usa o resultado.",
+              "reviewCardId": "l3-espacamento",
+              "concepts": [
+                "espaçamento",
+                "prática de recuperação"
+              ]
+            },
+            {
+              "type": "content",
+              "id": "l3-sintese",
+              "role": "synthesis",
+              "title": "Para levar",
+              "blocks": [
+                {
+                  "type": "list",
+                  "items": [
+                    "Distribua o estudo no tempo; intervalos podem crescer.",
+                    "Misture tipos de problema quando precisar escolher entre procedimentos.",
+                    "Essas práticas parecem mais difíceis — e é esperado que pareçam."
+                  ],
+                  "style": "bullet"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "explicar-conferir-calibrar",
+          "title": "Explicar, conferir e calibrar",
+          "estimatedMinutes": 12,
+          "summary": "Autoexplicação, feedback e como saber o que você sabe.",
+          "objectives": [
+            "Usar a autoexplicação ao estudar.",
+            "Reconhecer o que torna um feedback útil.",
+            "Comparar confiança e desempenho."
+          ],
+          "cards": [
+            {
+              "type": "content",
+              "id": "l4-tecnicas",
+              "role": "comparison",
+              "title": "Nem toda técnica rende o mesmo",
+              "blocks": [
+                {
+                  "type": "paragraph",
+                  "text": "Uma revisão ampla de técnicas de estudo classificou dez delas pela utilidade geral, considerando quanto se generalizam entre materiais, estudantes e situações."
+                },
+                {
+                  "type": "visual",
+                  "alt": "Hierarquia das técnicas de estudo por utilidade. Alta: testar-se e prática distribuída. Moderada: prática intercalada, interrogação elaborativa e autoexplicação. Baixa: resumir, sublinhar, palavra-chave, imagens mentais para texto e releitura.",
+                  "visual": {
+                    "kind": "hierarchy",
+                    "root": {
+                      "label": "Técnicas de estudo",
+                      "children": [
+                        {
+                          "label": "Utilidade alta",
+                          "tone": "sage",
+                          "children": [
+                            {
+                              "label": "Testar-se"
+                            },
+                            {
+                              "label": "Prática distribuída"
+                            }
+                          ]
+                        },
+                        {
+                          "label": "Utilidade moderada",
+                          "tone": "ochre",
+                          "children": [
+                            {
+                              "label": "Prática intercalada"
+                            },
+                            {
+                              "label": "Interrogação elaborativa"
+                            },
+                            {
+                              "label": "Autoexplicação"
+                            }
+                          ]
+                        },
+                        {
+                          "label": "Utilidade baixa",
+                          "tone": "clay",
+                          "children": [
+                            {
+                              "label": "Resumir"
+                            },
+                            {
+                              "label": "Sublinhar"
+                            },
+                            {
+                              "label": "Palavra-chave"
+                            },
+                            {
+                              "label": "Imagens para texto"
+                            },
+                            {
+                              "label": "Releitura"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "caption": "Classificação de Dunlosky e colegas (2013). \"Baixa utilidade\" não significa inútil: significa evidência limitada ou benefícios restritos."
+                }
+              ],
+              "sourceIds": [
+                "dunlosky2013"
+              ],
+              "concepts": [
+                "técnicas de estudo"
+              ]
+            },
+            {
+              "type": "content",
+              "id": "l4-autoexplicacao",
+              "role": "concept",
+              "title": "Explicar para si mesmo",
+              "blocks": [
+                {
+                  "type": "definition",
+                  "term": "Autoexplicação",
+                  "text": "Explicar a si mesmo, durante o estudo, *por que* algo é assim ou *como* um passo leva ao seguinte."
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Uma meta-análise de dezenas de estudos encontrou, em média, um efeito positivo de induzir a autoexplicação sobre a aprendizagem, com variação conforme o material e a forma de instrução."
+                },
+                {
+                  "type": "callout",
+                  "kind": "example",
+                  "text": "Ao ler um exemplo resolvido, pergunte a cada passo: *por que este passo?* e *o que aconteceria se fosse diferente?*",
+                  "title": "Na prática"
+                }
+              ],
+              "sourceIds": [
+                "bisra2018"
+              ],
+              "concepts": [
+                "autoexplicação"
+              ]
+            },
+            {
+              "type": "reflection",
+              "id": "l4-reflexao",
+              "concepts": [
+                "autoexplicação",
+                "prática de recuperação"
+              ],
+              "prompt": "Explique com suas palavras por que a prática de recuperação e o espaçamento funcionam bem juntos.",
+              "hint": "Pense no que acontece quando você tenta lembrar algo que já começou a esquecer.",
+              "modelAnswer": "Espaçar faz com que, a cada revisão, a informação já esteja parcialmente esquecida. Tentar lembrá-la nesse momento exige mais esforço de recuperação, e conferir a resposta corrige o que se perdeu. Juntas, as duas práticas fazem cada revisão contar mais do que reler o que ainda está fresco.",
+              "criteria": [
+                "Relaciona o intervalo com o esquecimento parcial.",
+                "Menciona o esforço de recuperação.",
+                "Inclui a conferência ou o feedback."
+              ],
+              "sourceIds": [
+                "carpenter2022"
+              ]
+            },
+            {
+              "type": "content",
+              "id": "l4-feedback",
+              "role": "theory",
+              "title": "O que torna um feedback útil",
+              "blocks": [
+                {
+                  "type": "paragraph",
+                  "text": "Em média, o feedback melhora a aprendizagem, mas os efeitos variam muito de um estudo para outro. Um feedback que só diz *certo* ou *errado* tende a ajudar menos do que um que explica a resposta."
+                },
+                {
+                  "type": "visual",
+                  "alt": "Fluxo: responder, receber o resultado, entender por que, corrigir o modelo mental e tentar de novo depois.",
+                  "visual": {
+                    "kind": "flow",
+                    "steps": [
+                      {
+                        "label": "Responder",
+                        "detail": "De preferência sem consultar."
+                      },
+                      {
+                        "label": "Ver o resultado"
+                      },
+                      {
+                        "label": "Entender o porquê",
+                        "detail": "A explicação é a parte que ensina.",
+                        "tone": "accent"
+                      },
+                      {
+                        "label": "Tentar de novo mais tarde",
+                        "tone": "sage"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sourceIds": [
+                "wisniewski2020"
+              ],
+              "concepts": [
+                "feedback"
+              ]
+            },
+            {
+              "type": "content",
+              "id": "l4-calibracao",
+              "role": "concept",
+              "title": "Saber o que você sabe",
+              "blocks": [
+                {
+                  "type": "definition",
+                  "term": "Calibração",
+                  "text": "Quanto a sua confiança em uma resposta corresponde à chance real de ela estar certa."
+                },
+                {
+                  "type": "visual",
+                  "alt": "Espectro da confiança: de 'chutei', passando por 'acho que sei', até 'tenho certeza'. Erros com alta confiança ficam na extremidade direita.",
+                  "visual": {
+                    "kind": "spectrum",
+                    "from": "Chutei",
+                    "to": "Tenho certeza",
+                    "markers": [
+                      {
+                        "label": "Acerto por sorte",
+                        "position": 0.12,
+                        "tone": "ochre"
+                      },
+                      {
+                        "label": "Acho que sei",
+                        "position": 0.5
+                      },
+                      {
+                        "label": "Erro confiante",
+                        "position": 0.9,
+                        "tone": "clay",
+                        "detail": "Vale atenção especial."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "paragraph",
+                  "text": "Quando o Mnemosyne pergunta *quão seguro você está*, é para que você compare depois a sua confiança com os seus acertos, na tela de Progresso."
+                },
+                {
+                  "type": "callout",
+                  "kind": "key",
+                  "text": "Erros cometidos com alta confiança, quando corrigidos com feedback, costumam ser corrigidos com mais frequência do que erros cometidos com pouca confiança — o chamado efeito de hipercorreção."
+                }
+              ],
+              "sourceIds": [
+                "butterfield2001"
+              ],
+              "concepts": [
+                "metacognição",
+                "calibração"
+              ]
+            },
+            {
+              "type": "single_choice",
+              "id": "l4-q-transfer",
+              "prompt": "Um amigo vai aprender a tocar violão sozinho e só pratica a música que já toca bem, porque \"assim rende mais\". Com base no curso, o que você sugeriria?",
+              "purpose": "transfer",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Continuar assim: tocar bem dá confiança, e confiança é o mais importante.",
+                  "correct": false,
+                  "feedback": "Confiança alta não garante progresso; pode ser só fluência no que já se domina."
+                },
+                {
+                  "id": "b",
+                  "text": "Alternar trechos difíceis de músicas diferentes em sessões curtas ao longo da semana e gravar-se para conferir.",
+                  "correct": true,
+                  "feedback": "Junta intercalação, espaçamento e feedback."
+                },
+                {
+                  "id": "c",
+                  "text": "Praticar uma música nova por horas seguidas até sair perfeita, e só então passar à próxima.",
+                  "correct": false,
+                  "feedback": "Isso é prática em blocos, concentrada numa só sessão."
+                }
+              ],
+              "explanation": "As ideias do curso valem além dos livros: recuperar, espaçar, misturar e buscar feedback se aplicam também a habilidades. A sensação de \"render\" não é um bom guia.",
+              "reviewCardId": "l4-tecnicas",
+              "concepts": [
+                "técnicas de estudo",
+                "metacognição"
+              ]
+            },
+            {
+              "type": "content",
+              "id": "l4-sintese",
+              "role": "synthesis",
+              "title": "Para levar",
+              "blocks": [
+                {
+                  "type": "list",
+                  "items": [
+                    "Explique para si mesmo o porquê das coisas.",
+                    "Busque feedback que explique, não só que corrija.",
+                    "Compare sua confiança com seus acertos: é assim que se aprende a confiar na própria avaliação."
+                  ],
+                  "style": "bullet"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "f-curva",
+      "lessonId": "esquecer-e-normal",
+      "front": "Qual é a forma típica da curva do esquecimento?",
+      "back": "Queda rápida logo após o estudo, que fica mais lenta com o tempo.",
+      "sourceIds": [
+        "ebbinghaus1885",
+        "murre2015"
+      ],
+      "tags": [
+        "esquecimento"
+      ]
+    },
+    {
+      "id": "f-fluencia",
+      "lessonId": "esquecer-e-normal",
+      "front": "Por que reler pode dar uma falsa sensação de domínio?",
+      "back": "Porque cria familiaridade com o texto, que é diferente de conseguir lembrá-lo sem consulta.",
+      "tags": [
+        "metacognição"
+      ]
+    },
+    {
+      "id": "f-recuperacao",
+      "lessonId": "recuperar-para-lembrar",
+      "front": "O que é prática de recuperação?",
+      "back": "Tentar trazer a informação à mente sem consultá-la.",
+      "tags": [
+        "recuperação"
+      ]
+    },
+    {
+      "id": "f-testagem",
+      "lessonId": "recuperar-para-lembrar",
+      "front": "Em Roediger e Karpicke (2006), quando testar-se superou reler?",
+      "back": "Nos testes após 2 dias e após 1 semana. Após 5 minutos, reler foi melhor.",
+      "sourceIds": [
+        "roediger2006"
+      ],
+      "tags": [
+        "recuperação"
+      ]
+    },
+    {
+      "id": "f-espacamento",
+      "lessonId": "espacar-e-intercalar",
+      "front": "O que é prática espaçada?",
+      "back": "Distribuir as sessões de estudo de um mesmo conteúdo ao longo do tempo.",
+      "tags": [
+        "espaçamento"
+      ]
+    },
+    {
+      "id": "f-intercalar",
+      "lessonId": "espacar-e-intercalar",
+      "front": "Qual a diferença entre prática em blocos e intercalada?",
+      "back": "Em blocos, os problemas do mesmo tipo vêm seguidos; intercalada, os tipos se misturam.",
+      "explanation": "Misturar obriga a escolher o procedimento a cada problema.",
+      "tags": [
+        "intercalação"
+      ]
+    },
+    {
+      "id": "f-autoexplicacao",
+      "lessonId": "explicar-conferir-calibrar",
+      "front": "O que é autoexplicação?",
+      "back": "Explicar a si mesmo, durante o estudo, por que algo é assim ou como um passo leva ao seguinte.",
+      "sourceIds": [
+        "bisra2018"
+      ],
+      "tags": [
+        "autoexplicação"
+      ]
+    },
+    {
+      "id": "f-feedback",
+      "lessonId": "explicar-conferir-calibrar",
+      "front": "Que tipo de feedback tende a ajudar mais?",
+      "back": "O que explica a resposta, e não apenas diz se está certa ou errada.",
+      "sourceIds": [
+        "wisniewski2020"
+      ],
+      "tags": [
+        "feedback"
+      ]
+    },
+    {
+      "id": "f-calibracao",
+      "lessonId": "explicar-conferir-calibrar",
+      "front": "O que é calibração?",
+      "back": "Quanto a confiança em uma resposta corresponde à chance real de ela estar certa.",
+      "tags": [
+        "metacognição"
+      ]
+    },
+    {
+      "id": "f-dunlosky-alta",
+      "lessonId": "explicar-conferir-calibrar",
+      "front": "Quais técnicas Dunlosky e colegas (2013) classificaram como de utilidade alta?",
+      "back": "Testar-se (prática de testes) e prática distribuída.",
+      "sourceIds": [
+        "dunlosky2013"
+      ],
+      "tags": [
+        "técnicas"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "ebbinghaus1885",
+      "type": "book",
+      "year": 1885,
+      "citation": "Ebbinghaus, H. (1885). Über das Gedächtnis: Untersuchungen zur experimentellen Psychologie. Duncker & Humblot. (Trad. ingl.: Memory: A contribution to experimental psychology, 1913.)",
+      "note": "Estudo clássico, feito pelo autor em si mesmo, com listas de sílabas sem sentido."
+    },
+    {
+      "id": "murre2015",
+      "type": "article",
+      "year": 2015,
+      "doi": "10.1371/journal.pone.0120644",
+      "citation": "Murre, J. M. J., & Dros, J. (2015). Replication and analysis of Ebbinghaus’ forgetting curve. PLOS ONE, 10(7), e0120644.",
+      "note": "Replicação com um único participante; a forma geral da curva se manteve."
+    },
+    {
+      "id": "roediger2006",
+      "type": "article",
+      "year": 2006,
+      "doi": "10.1111/j.1467-9280.2006.01693.x",
+      "citation": "Roediger, H. L., III, & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. Psychological Science, 17(3), 249–255.",
+      "note": "Reestudar foi melhor num teste após 5 minutos; testar-se foi melhor após 2 dias e 1 semana."
+    },
+    {
+      "id": "dunlosky2013",
+      "type": "review",
+      "year": 2013,
+      "doi": "10.1177/1529100612453266",
+      "citation": "Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., & Willingham, D. T. (2013). Improving students’ learning with effective learning techniques: Promising directions from cognitive and educational psychology. Psychological Science in the Public Interest, 14(1), 4–58.",
+      "note": "Avalia dez técnicas de estudo quanto à utilidade geral (alta, moderada, baixa)."
+    },
+    {
+      "id": "carpenter2022",
+      "type": "review",
+      "year": 2022,
+      "doi": "10.1038/s44159-022-00089-1",
+      "citation": "Carpenter, S. K., Pan, S. C., & Butler, A. C. (2022). The science of effective learning with spacing and retrieval practice. Nature Reviews Psychology, 1(9), 496–511."
+    },
+    {
+      "id": "bisra2018",
+      "type": "review",
+      "year": 2018,
+      "doi": "10.1007/s10648-018-9434-x",
+      "citation": "Bisra, K., Liu, Q., Nesbit, J. C., Salimi, F., & Winne, P. H. (2018). Inducing self-explanation: A meta-analysis. Educational Psychology Review, 30(3), 703–725."
+    },
+    {
+      "id": "wisniewski2020",
+      "type": "review",
+      "year": 2020,
+      "doi": "10.3389/fpsyg.2019.03087",
+      "citation": "Wisniewski, B., Zierer, K., & Hattie, J. (2020). The power of feedback revisited: A meta-analysis of educational feedback research. Frontiers in Psychology, 10, 3087.",
+      "note": "Efeitos médios positivos, mas muito variáveis; feedback mais informativo tende a funcionar melhor."
+    },
+    {
+      "id": "butterfield2001",
+      "type": "article",
+      "year": 2001,
+      "doi": "10.1037/0278-7393.27.6.1491",
+      "citation": "Butterfield, B., & Metcalfe, J. (2001). Errors committed with high confidence are hypercorrected. Journal of Experimental Psychology: Learning, Memory, and Cognition, 27(6), 1491–1494."
+    }
+  ]
+}

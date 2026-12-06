@@ -101,6 +101,7 @@ class LibraryRepository(
     suspend fun deleteCourse(courseId: String) {
         db.withTransaction {
             val ids = flashcards.idsForCourse(courseId)
+            flashcards.deleteLogs(ids)
             flashcards.deleteStates(ids)
             flashcards.deleteByIds(ids)
             progress.deleteProgressForCourse(courseId)
@@ -274,6 +275,7 @@ class FlashcardRepository(
     }
 
     suspend fun delete(id: String) = db.withTransaction {
+        dao.deleteLogs(listOf(id))
         dao.deleteStates(listOf(id))
         dao.deleteByIds(listOf(id))
     }

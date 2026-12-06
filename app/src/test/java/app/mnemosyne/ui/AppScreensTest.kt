@@ -1,0 +1,273 @@
+package app.mnemosyne.ui
+
+import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.isDisplayed
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.mnemosyne.AppContainer
+import app.mnemosyne.data.ImportOutcome
+import app.mnemosyne.data.ReadingFont
+import app.mnemosyne.data.ThemeMode
+import app.mnemosyne.data.db.MnemosyneDatabase
+import app.mnemosyne.ui.progress.ProgressScreen
+import app.mnemosyne.ui.reader.ReaderScreen
+import app.mnemosyne.ui.review.ReviewSessionScreen
+import app.mnemosyne.ui.settings.SettingsScreen
+import app.mnemosyne.ui.theme.MnemosyneTheme
+import com.github.takahirom.roborazzi.captureRoboImage
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * End-to-end UI tests on Robolectric: they drive the real screens with the bundled demo
+ * course and, when run with `recordRoborazziDebug`, save screenshots to
+ * app/build/outputs/roborazzi for visual inspection.
+ */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h860dp-xxhdpi")
+class AppScreensTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private lateinit var context: Context
+    private lateinit var db: MnemosyneDatabase
+    private lateinit var container: AppContainer
+
+    private val demoId = "mnemosyne.demo.fundamentos-da-memoria"
+
+    @Before
+    fun setUp() {
+        context = ApplicationProvider.getApplicationContext()
+        db = Room.inMemoryDatabaseBuilder(context, MnemosyneDatabase::class.java).build()
+        container = AppContainer(context, db)
+    }
+
+    // The in-memory database is not closed explicitly: view models and the container may
+    // still be finishing background writes (e.g. "last opened") when a test ends, and
+    // closing under them fails the test with a spurious "connection is closed".
+
+    private fun shot(name: String) {
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
+    }
+
+    private fun waitForText(text: String, timeout: Long = 10_000) {
+        compose.waitUntil(timeout) { compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun importDemo() = runBlocking {
+        val outcome = container.importer.import { context.assets.open(DEMO_ASSET) }
+        assertTrue(outcome.toString(), outcome is ImportOutcome.Imported)
+        assertTrue((outcome as ImportOutcome.Imported).warnings.isEmpty())
+    }
+
+    private fun themed(dark: Boolean = false, content: @Composable () -> Unit) {
+        compose.setContent {
+            MnemosyneTheme(themeMode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT, readingFont = ReadingFont.SERIF, textScale = 1f, reduceMotion = true) {
+                CompositionLocalProvider(LocalContainer provides container, LocalImport provides ImportActions({}, {})) {
+                    androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) { content() }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun firstRun_importDemo_openCourse_andStartLesson() {
+        compose.setContent { MnemosyneApp(container) }
+        waitForText("Abrir o curso de demonstração")
+        shot("01_home_empty")
+
+        compose.onNodeWithText("Abrir o curso de demonstração").performClick()
+        waitForText("Abrir curso")
+        shot("02_import_dialog")
+        compose.onNodeWithText("Abrir curso").performClick()
+
+        waitForText("Como lembramos, por que esquecemos")
+        // The package's cover image (assets/capa.png) replaces the generated cover once decoded.
+        compose.waitUntil(10_000) { compose.onAllNodes(androidx.compose.ui.test.hasTestTag("cover-image")).fetchSemanticsNodes().isNotEmpty() }
+        shot("03_course")
+
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Esquecer é normal"))
+        shot("03_course_lessons")
+        compose.onNodeWithText("Esquecer é normal").performClick()
+        waitForText("Quase tudo o que lemos")
+        shot("04_reader_first_card")
+    }
+
+    /** Walks every card of every lesson of the demo, answering questions along the way. */
+    @Test
+    fun readerRendersEveryCardOfTheDemo() {
+        importDemo()
+        val lessons = listOf("esquecer-e-normal", "recuperar-para-lembrar", "espacar-e-intercalar", "explicar-conferir-calibrar")
+        var lessonIndex = 0
+        themed {
+            val id = lessons[currentLesson.intValue]
+            androidx.compose.runtime.key(id) {
+                ReaderScreen(demoId, id, null, onClose = {}, openLesson = { next -> currentLesson.intValue = lessons.indexOf(next) }, makeFlashcard = {})
+            }
+        }
+        for (lessonId in lessons) {
+            compose.runOnIdle { currentLesson.intValue = lessons.indexOf(lessonId) }
+            waitForText(" de ")
+            val total = runBlocking { db.contentDao().getCards(demoId, lessonId).size }
+            for (page in 0 until total) {
+                waitForText("${page + 1} de $total")
+                answerIfQuestion(lessonId, page)
+                shot("10_l${lessonIndex + 1}_card_${(page + 1).toString().padStart(2, '0')}")
+                visible(if (page == total - 1) "Concluir" else "Próximo", substring = true).performClick()
+            }
+            waitForText("AULA CONCLUÍDA", timeout = 5_000)
+            visible("Bem").performClick()
+            shot("10_l${lessonIndex + 1}_completed")
+            lessonIndex++
+        }
+        // Completing the four lessons introduced all ten demo flashcards into review.
+        val active = runBlocking { container.flashcards.all().first().count { it.phase != null } }
+        assertEquals(10, active)
+    }
+
+    private val currentLesson = androidx.compose.runtime.mutableIntStateOf(0)
+
+    /** First node with this text that is actually on screen (the pager composes neighbours too). */
+    private fun visible(text: String, substring: Boolean = false): SemanticsNodeInteraction {
+        compose.waitForIdle()
+        val all = compose.onAllNodesWithText(text, substring = substring)
+        val n = all.fetchSemanticsNodes().size
+        for (i in 0 until n) if (all[i].isDisplayed()) return all[i]
+        // Below the fold of the current card: scroll it into view (only when unambiguous).
+        if (n == 1) return all[0].performScrollTo()
+        throw AssertionError("No visible node with text \"$text\"")
+    }
+
+    /** Answers the current card, if it is a question, so the feedback state is exercised and captured. */
+    private fun answerIfQuestion(lessonId: String, page: Int) {
+        val type = runBlocking { db.contentDao().getCards(demoId, lessonId)[page].type }
+        when (type) {
+            "true_false" -> {
+                visible("Falso").performClick()
+                visible("Tenho certeza").performClick()
+                visible("Verificar").performClick()
+                waitForText("CORRETO")
+            }
+            "multiple_choice" -> {
+                visible("Revisar o vocabulário", substring = true).performClick()
+                visible("Verificar").performClick()
+                waitForText("PARCIALMENTE CORRETO")
+            }
+            "ordering" -> {
+                visible("Verificar").performClick()
+                waitForText("Ordem correta")
+            }
+            "free_recall" -> {
+                visible("Comparar com a resposta de referência").performClick()
+                waitForText("RESPOSTA DE REFERÊNCIA")
+                visible("Em parte").performClick()
+            }
+            "reflection" -> {
+                visible("Mostrar uma pista").performClick()
+                visible("Comparar com uma explicação de referência").performClick()
+                waitForText("Uma boa explicação")
+            }
+            "single_choice" -> {
+                // Pick the first option: right or wrong, both paths show feedback.
+                val options = compose.onAllNodes(isSelectable() and isEnabled())
+                val n = options.fetchSemanticsNodes().size
+                (0 until n).first { options[it].isDisplayed() }.let { options[it].performClick() }
+                visible("Verificar").performClick()
+                compose.waitUntil(5_000) {
+                    compose.onAllNodesWithText("CORRETO").fetchSemanticsNodes().isNotEmpty() ||
+                        compose.onAllNodesWithText("AINDA NÃO").fetchSemanticsNodes().isNotEmpty()
+                }
+            }
+        }
+    }
+
+    @Test
+    fun reviewSession_progress_and_settings() {
+        importDemo()
+        runBlocking { container.study.completeLesson(demoId, "esquecer-e-normal") }
+
+        themed { ReviewSessionScreen(onClose = {}) }
+        waitForText("Mostrar resposta")
+        shot("20_review_front")
+        compose.onNodeWithText("Mostrar resposta").performClick()
+        waitForText("Como foi lembrar?")
+        shot("21_review_back")
+        compose.onNodeWithText("Bom").performClick()
+        waitForText("Mostrar resposta")
+        compose.onNodeWithText("Mostrar resposta").performClick()
+        compose.onNodeWithText("Errei").performClick()
+        // A lapse comes back within minutes: the session waits instead of showing it early.
+        waitForText("Pausa curta")
+        shot("22_review_waiting")
+    }
+
+    @Test
+    fun progressScreen_withSomeHistory() {
+        importDemo()
+        runBlocking { container.study.completeLesson(demoId, "esquecer-e-normal") }
+        themed { ProgressScreen() }
+        waitForText("Aulas concluídas".lowercase())
+        shot("30_progress")
+    }
+
+    @Test
+    fun library_search_and_flashcardFromCard() {
+        importDemo()
+        val editor = androidx.compose.runtime.mutableStateOf(false)
+        themed {
+            if (editor.value) app.mnemosyne.ui.review.FlashcardEditorScreen(null, demoId, "esquecer-e-normal", "l1-curva", onDone = {})
+            else app.mnemosyne.ui.library.LibraryScreen(openCourse = {}, openCard = { _, _, _ -> })
+        }
+        waitForText("Fundamentos da memória")
+        shot("60_library")
+
+        compose.runOnIdle { editor.value = true }
+        waitForText("CARTÃO DE ORIGEM", timeout = 10_000)
+        shot("61_flashcard_from_card")
+    }
+
+    @Test
+    fun settingsScreen_dark() {
+        themed(dark = true) { SettingsScreen(onBack = {}) }
+        waitForText("Retenção desejada")
+        shot("40_settings_dark")
+    }
+
+    @Test
+    fun readerDarkTheme_visualCards() {
+        importDemo()
+        themed(dark = true) {
+            ReaderScreen(demoId, "explicar-conferir-calibrar", "l4-tecnicas", onClose = {}, openLesson = {}, makeFlashcard = {})
+        }
+        waitForText("Nem toda técnica")
+        shot("50_dark_hierarchy")
+        compose.onNodeWithContentDescription("Marcar este cartão").performClick()
+        compose.onNodeWithContentDescription("Remover marcador").assertExists()
+    }
+}

@@ -269,7 +269,7 @@ private fun BarChartView(v: BarChartVisual) {
     val max = v.max ?: v.bars.maxOf { it.value }.takeIf { it > 0 } ?: 1.0
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         v.bars.forEachIndexed { i, bar ->
-            val c = bar.tone?.let { tones[it] } ?: tones.auto(i)
+            val c = bar.tone?.let { tones[it] } ?: tones[Tone.ACCENT] // one quantity, one colour; a tone highlights a bar
             Column {
                 MarkupText(bar.label, style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(4.dp))

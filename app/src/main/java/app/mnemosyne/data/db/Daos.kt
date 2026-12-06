@@ -323,6 +323,9 @@ interface FlashcardDao {
     @Query("DELETE FROM srs_state WHERE flashcardId IN (:ids)")
     suspend fun deleteStates(ids: List<String>)
 
+    @Query("DELETE FROM review_logs WHERE flashcardId IN (:ids)")
+    suspend fun deleteLogs(ids: List<String>)
+
     @Query("SELECT * FROM srs_state WHERE flashcardId = :id")
     suspend fun getState(id: String): SrsStateEntity?
 

@@ -1,3 +1,6 @@
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -37,6 +40,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     testOptions {
@@ -99,4 +103,47 @@ dependencies {
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.junit.rule)
+}
+
+// ---------------------------------------------------------------------------------------
+// Demo course: examples/demo-course is zipped into a .mnemosyne package and shipped as an
+// APK asset (assets/demo/fundamentos-da-memoria.mnemosyne), so the app can install it
+// offline. The archive is reproducible: sorted entries and fixed timestamps.
+// ---------------------------------------------------------------------------------------
+abstract class PackageDemoCourse : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val courseDir: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun pack() {
+        val root = courseDir.get().asFile
+        val target = outputDir.get().asFile.resolve("demo/fundamentos-da-memoria.mnemosyne")
+        target.parentFile.deleteRecursively()
+        target.parentFile.mkdirs()
+        val files = root.walkTopDown().filter { it.isFile && !it.name.startsWith(".") }
+            .sortedBy { it.relativeTo(root).invariantSeparatorsPath }
+        ZipOutputStream(target.outputStream()).use { zip ->
+            for (file in files) {
+                val entry = ZipEntry(file.relativeTo(root).invariantSeparatorsPath)
+                entry.time = 315_532_800_000L // 1980-01-01, the ZIP epoch
+                zip.putNextEntry(entry)
+                file.inputStream().use { it.copyTo(zip) }
+                zip.closeEntry()
+            }
+        }
+    }
+}
+
+val packageDemoCourse = tasks.register<PackageDemoCourse>("packageDemoCourse") {
+    courseDir.set(rootProject.layout.projectDirectory.dir("examples/demo-course"))
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(packageDemoCourse, PackageDemoCourse::outputDir)
+    }
 }

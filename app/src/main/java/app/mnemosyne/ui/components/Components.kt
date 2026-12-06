@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -135,14 +136,17 @@ fun ProgressLine(
  * Used when a package has no cover image, which is the common case.
  */
 @Composable
-fun CoverArt(title: String, tone: Tone?, modifier: Modifier = Modifier, large: Boolean = false) {
+fun CoverArt(title: String, tone: Tone?, modifier: Modifier = Modifier, large: Boolean = false, image: File? = null) {
     val tones = LocalTones.current
+    val loader = app.mnemosyne.ui.LocalContainer.current.images
+    val picture by produceState<Bitmap?>(null, image) { value = image?.let { loader.load(it, 720) } }
     val t = tone ?: TonePaletteAuto.forTitle(title)
     val colors = tones[t]
     Box(
         modifier
             .clip(MaterialTheme.shapes.medium)
             .background(colors.soft)
+            .then(if (picture != null) Modifier.testTag("cover-image") else Modifier)
             .clearAndSetSemantics { },
     ) {
         Canvas(Modifier.fillMaxSize()) {
@@ -163,6 +167,10 @@ fun CoverArt(title: String, tone: Tone?, modifier: Modifier = Modifier, large: B
             color = colors.strong,
             modifier = Modifier.padding(if (large) 20.dp else 10.dp),
         )
+        // A package cover image, when present and decodable, replaces the generated art.
+        picture?.let {
+            Image(bitmap = remember(it) { it.asImageBitmap() }, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+        }
     }
 }
 
