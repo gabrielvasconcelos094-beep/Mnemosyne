@@ -66,7 +66,10 @@ import app.mnemosyne.ui.review.FlashcardEditorScreen
 import app.mnemosyne.ui.review.ReviewScreen
 import app.mnemosyne.ui.review.ReviewSessionScreen
 import app.mnemosyne.ui.settings.SettingsScreen
+import app.mnemosyne.ui.authoring.AuthoringScreen
+import app.mnemosyne.ui.authoring.CoursePrompt
 import app.mnemosyne.ui.theme.MnemosyneTheme
+import app.mnemosyne.ui.theme.isDarkTheme
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
@@ -77,6 +80,7 @@ import kotlinx.serialization.Serializable
 @Serializable object ReviewRoute
 @Serializable object ProgressRoute
 @Serializable object SettingsRoute
+@Serializable object AuthoringRoute
 @Serializable object ReviewSessionRoute
 @Serializable data class CourseRoute(val courseId: String)
 @Serializable data class ReaderRoute(val courseId: String, val lessonId: String, val startCardId: String? = null)
@@ -108,6 +112,28 @@ class ImportController(private val container: AppContainer, private val context:
 
     suspend fun importDemo() = execute { context.assets.open(DEMO_ASSET) }
 
+    /** Imports a course.json pasted from a chat answer (prose and ``` fences are tolerated). */
+    suspend fun importText(text: String?) {
+        val json = text?.let(CoursePrompt::extractJson)
+        if (json == null) {
+            state = ImportUiState.Done(
+                ImportOutcome.Rejected(
+                    listOf(
+                        Issue(
+                            app.mnemosyne.coursepackage.Severity.ERROR, "clipboard.empty", "área de transferência",
+                            "Não há um curso no texto copiado. Na resposta da IA, use o botão de copiar do bloco de código (o texto começa com “{” e termina com “}”) e tente de novo.",
+                        ),
+                    ),
+                    emptyList(),
+                    fromClipboard = true,
+                ),
+            )
+            return
+        }
+        val bytes = json.toByteArray(Charsets.UTF_8)
+        execute { java.io.ByteArrayInputStream(bytes) }
+    }
+
     private suspend fun execute(open: () -> java.io.InputStream) {
         state = ImportUiState.Running
         state = ImportUiState.Done(
@@ -126,8 +152,8 @@ class ImportController(private val container: AppContainer, private val context:
 
 val LocalImport = staticCompositionLocalOf<ImportActions> { error("ImportActions not provided") }
 
-/** What screens can trigger: pick a file, or install the demo course. */
-data class ImportActions(val pickFile: () -> Unit, val importDemo: () -> Unit)
+/** What screens can trigger: pick a file, paste a course.json, or install the demo course. */
+data class ImportActions(val pickFile: () -> Unit, val importDemo: () -> Unit, val pasteText: () -> Unit = {})
 
 // ---------- App ----------
 
@@ -143,7 +169,9 @@ fun MnemosyneApp(container: AppContainer) {
         readingFont = settings.readingFont,
         textScale = settings.textScale,
         reduceMotion = settings.reduceMotion || systemAnimationsOff,
+        wideLineSpacing = settings.wideLineSpacing,
     ) {
+        SystemBarIcons(dark = isDarkTheme(settings.themeMode))
         val nav = rememberNavController()
         val scope = rememberCoroutineScope()
         val importer = remember { ImportController(container, context.applicationContext) }
@@ -154,6 +182,7 @@ fun MnemosyneApp(container: AppContainer) {
             ImportActions(
                 pickFile = { picker.launch(arrayOf("application/zip", "application/json", "application/octet-stream", "*/*")) },
                 importDemo = { scope.launch { importer.importDemo() } },
+                pasteText = { scope.launch { importer.importText(Clipboard.read(context)) } },
             )
         }
         CompositionLocalProvider(LocalContainer provides container, LocalImport provides actions) {
@@ -224,10 +253,12 @@ private fun AppScaffold(nav: NavHostController, settings: UserSettings) {
                     startReview = { nav.navigate(ReviewSessionRoute) },
                     openLibrary = { nav.navigate(LibraryRoute) },
                     openSettings = { nav.navigate(SettingsRoute) },
+                    openAuthoring = { nav.navigate(AuthoringRoute) },
                 )
             }
             composable<LibraryRoute> {
                 LibraryScreen(
+                    openAuthoring = { nav.navigate(AuthoringRoute) },
                     openCourse = { nav.navigate(CourseRoute(it)) },
                     openCard = { c, l, card -> nav.navigate(ReaderRoute(c, l, card)) },
                 )
@@ -240,7 +271,8 @@ private fun AppScaffold(nav: NavHostController, settings: UserSettings) {
                 )
             }
             composable<ProgressRoute> { ProgressScreen() }
-            composable<SettingsRoute> { SettingsScreen(onBack = { nav.popBackStack() }) }
+            composable<SettingsRoute> { SettingsScreen(onBack = { nav.popBackStack() }, openAuthoring = { nav.navigate(AuthoringRoute) }) }
+            composable<AuthoringRoute> { AuthoringScreen(onBack = { nav.popBackStack() }) }
             composable<CourseRoute> { back ->
                 val route = back.toRoute<CourseRoute>()
                 CourseScreen(
@@ -273,6 +305,7 @@ private fun AppScaffold(nav: NavHostController, settings: UserSettings) {
 
 @Composable
 private fun ImportDialog(controller: ImportController, openCourse: (String) -> Unit) {
+    val context = LocalContext.current
     when (val s = controller.state) {
         ImportUiState.Idle -> Unit
         ImportUiState.Running -> AlertDialog(
@@ -323,15 +356,27 @@ private fun ImportDialog(controller: ImportController, openCourse: (String) -> U
                         Spacer(Modifier.height(12.dp))
                         o.errors.take(20).forEach { IssueLine(it) }
                         if (o.errors.size > 20) Text("… e mais ${o.errors.size - 20} problemas.")
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            "Dica: envie estas mensagens para a IA que produziu o curso e peça uma versão corrigida.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        if (!o.fromClipboard) {
+                            Spacer(Modifier.height(12.dp))
+                            Text(
+                                "Copie os erros e cole na conversa com a IA que produziu o curso: a mensagem já pede a versão corrigida.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 },
-                confirmButton = { TextButton(onClick = controller::dismiss) { Text("Entendi") } },
+                confirmButton = {
+                    if (o.fromClipboard) {
+                        TextButton(onClick = controller::dismiss) { Text("Entendi") }
+                    } else {
+                        TextButton(onClick = {
+                            Clipboard.copy(context, "Erros do Mnemosyne", CoursePrompt.fixRequest(o.errors, o.warnings))
+                            controller.dismiss()
+                        }) { Text("Copiar os erros para a IA") }
+                    }
+                },
+                dismissButton = { if (!o.fromClipboard) TextButton(onClick = controller::dismiss) { Text("Fechar") } },
             )
         }
     }
@@ -342,5 +387,19 @@ private fun IssueLine(issue: Issue) {
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Text(issue.message, style = MaterialTheme.typography.bodyMedium)
         Text(issue.path, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Status/navigation bar icons must contrast with the app theme, which can differ from the system's. */
+@Composable
+private fun SystemBarIcons(dark: Boolean) {
+    val view = androidx.compose.ui.platform.LocalView.current
+    if (view.isInEditMode) return
+    androidx.compose.runtime.SideEffect {
+        val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
+        androidx.core.view.WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
     }
 }

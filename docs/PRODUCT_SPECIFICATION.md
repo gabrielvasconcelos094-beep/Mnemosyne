@@ -69,6 +69,22 @@ sessão de revisão e o editor de flashcards abrem em tela cheia, sem as abas.
   - **pacote recusado**: lista cada erro, com o local exato no JSON e uma explicação do
     que corrigir.
 
+### Criar curso com IA
+
+O app não gera cursos; ele prepara o pedido para uma IA externa.
+
+- Formulário: assunto ou material, público, profundidade (essencial, intermediário,
+  aprofundado), tamanho (curto, médio, longo) e observações.
+- **Copiar prompt** / **Enviar para um app**: o prompt contém o formato completo, as
+  regras pedagógicas e de honestidade, um exemplo válido e uma lista de conferência.
+  Cursos longos são pedidos em partes, cada parte um curso importável.
+- **Ver o prompt**: mostra o texto completo, selecionável.
+- **Importar o texto copiado**: lê a área de transferência, extrai o JSON (do primeiro
+  `{` ao último `}`, ignorando texto e cercas de código em volta) e importa pelo mesmo
+  pipeline seguro dos arquivos.
+- Quando um pacote é recusado, o diálogo oferece **Copiar os erros para a IA**: uma
+  mensagem com cada problema e seu local no JSON, pedindo o arquivo corrigido completo.
+
 ### Curso
 
 - Capa, título, subtítulo e descrição.
@@ -186,7 +202,9 @@ sobre a pessoa. As métricas descrevem respostas dadas dentro do app.
 ### Configurações
 
 - **Aparência**:
-  - tema (sistema/claro/escuro);
+  - tema: do sistema, claro, sépia (papel quente e tinta marrom, para leituras longas),
+    escuro e preto (fundo totalmente preto, texto levemente atenuado);
+  - linhas mais espaçadas no texto das aulas;
   - tamanho do texto (85%–160%), somado ao ajuste do sistema;
   - fonte de leitura (serifada Literata ou sem serifa);
   - reduzir movimento (também é ativado se o sistema desligou animações).

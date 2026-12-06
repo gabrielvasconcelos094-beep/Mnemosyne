@@ -43,6 +43,10 @@ Tudo funciona localmente e offline:
   - acertos por propósito da pergunta;
   - confiança declarada em comparação com o desempenho;
   - conceitos difíceis e revisões. Cada número vem com uma nota sobre o que ele mede.
+- **Temas de leitura**: claro, sépia, escuro e preto (OLED), linhas mais espaçadas,
+  duas fontes e tamanho de texto.
+- **Criar curso com IA**: prompt pronto para copiar, importação do texto colado e cópia
+  dos erros para a IA corrigir.
 - **Backup manual**: um ZIP com os seus dados e os pacotes originais, salvo onde você
   escolher.
 
@@ -76,6 +80,13 @@ importado como arquivo:
 Copie esse arquivo para o aparelho e use **Importar** na biblioteca.
 
 ## Produzir cursos com IA
+
+**No celular:** toque em **Criar um curso com IA**. O app monta um prompt completo para
+copiar ou enviar à IA e depois importa a resposta colada (**Importar o texto copiado**).
+Se houver erros, o app copia uma mensagem de correção para você devolver à IA.
+
+**No computador:**
+
 
 1. Entregue à IA o arquivo [docs/AUTHORING_GUIDE.md](docs/AUTHORING_GUIDE.md), a
    especificação [docs/COURSE_PACKAGE_SPEC.md](docs/COURSE_PACKAGE_SPEC.md), o esquema

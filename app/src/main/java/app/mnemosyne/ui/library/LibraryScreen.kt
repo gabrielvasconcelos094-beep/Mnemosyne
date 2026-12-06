@@ -33,6 +33,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -98,7 +99,7 @@ class LibraryViewModel(private val c: AppContainer) : ViewModel() {
 }
 
 @Composable
-fun LibraryScreen(openCourse: (String) -> Unit, openCard: (String, String, String) -> Unit) {
+fun LibraryScreen(openAuthoring: () -> Unit, openCourse: (String) -> Unit, openCard: (String, String, String) -> Unit) {
     val container = LocalContainer.current
     val vm: LibraryViewModel = viewModel { LibraryViewModel(container) }
     val state by vm.state.collectAsStateWithLifecycle()
@@ -108,13 +109,21 @@ fun LibraryScreen(openCourse: (String) -> Unit, openCard: (String, String, Strin
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0),
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = import.pickFile,
-                icon = { Icon(MnIcons.Import, contentDescription = null) },
-                text = { Text("Importar") },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            )
+            var menu by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+            androidx.compose.foundation.layout.Box {
+                ExtendedFloatingActionButton(
+                    onClick = { menu = true },
+                    icon = { Icon(MnIcons.Import, contentDescription = null) },
+                    text = { Text("Adicionar curso") },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                )
+                androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    androidx.compose.material3.DropdownMenuItem(text = { Text("Criar curso com IA") }, onClick = { menu = false; openAuthoring() })
+                    androidx.compose.material3.DropdownMenuItem(text = { Text("Importar o texto copiado") }, onClick = { menu = false; import.pasteText() })
+                    androidx.compose.material3.DropdownMenuItem(text = { Text("Importar arquivo") }, onClick = { menu = false; import.pickFile() })
+                }
+            }
         },
     ) { padding ->
         LazyColumn(
@@ -152,8 +161,10 @@ fun LibraryScreen(openCourse: (String) -> Unit, openCard: (String, String, Strin
             }
             if (state.loaded && state.total == 0) {
                 item {
-                    EmptyState("Nenhum curso ainda", "Importe um pacote .mnemosyne ou um course.json produzido por uma IA externa, ou comece pelo curso de demonstração.") {
-                        androidx.compose.material3.Button(onClick = import.importDemo) { Text("Abrir o curso de demonstração") }
+                    EmptyState("Nenhum curso ainda", "Crie um curso com uma IA externa (o app prepara o prompt para você copiar), importe um arquivo, ou comece pelo curso de demonstração.") {
+                        androidx.compose.material3.Button(onClick = openAuthoring) { Text("Criar curso com IA") }
+                        Spacer(Modifier.height(8.dp))
+                        androidx.compose.material3.OutlinedButton(onClick = import.importDemo) { Text("Abrir o curso de demonstração") }
                     }
                 }
             }

@@ -22,7 +22,8 @@ sealed interface ImportOutcome {
         val warnings: List<Issue>,
     ) : ImportOutcome
 
-    data class Rejected(val errors: List<Issue>, val warnings: List<Issue>) : ImportOutcome
+    /** [fromClipboard]: nothing course-like was found in pasted text (not a package problem). */
+    data class Rejected(val errors: List<Issue>, val warnings: List<Issue>, val fromClipboard: Boolean = false) : ImportOutcome
 }
 
 /**

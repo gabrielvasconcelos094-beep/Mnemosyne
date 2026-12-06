@@ -68,7 +68,7 @@ private sealed interface BackupUi {
 }
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, openAuthoring: () -> Unit = {}) {
     val c = LocalContainer.current
     val context = LocalContext.current
     val settings by c.settings.settings.collectAsStateWithLifecycle(initialValue = UserSettings())
@@ -105,7 +105,13 @@ fun SettingsScreen(onBack: () -> Unit) {
             Group("Leitura")
             Label("Tema")
             Choices(
-                listOf(ThemeMode.SYSTEM to "Do sistema", ThemeMode.LIGHT to "Claro", ThemeMode.DARK to "Escuro"),
+                listOf(
+                    ThemeMode.SYSTEM to "Do sistema",
+                    ThemeMode.LIGHT to "Claro",
+                    ThemeMode.SEPIA to "Sépia",
+                    ThemeMode.DARK to "Escuro",
+                    ThemeMode.BLACK to "Preto",
+                ),
                 settings.themeMode,
             ) { v -> update { it.copy(themeMode = v) } }
             Label("Fonte do texto")
@@ -125,6 +131,14 @@ fun SettingsScreen(onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Text(
+                "Sépia: papel quente e tinta marrom, com menos brilho, para leituras longas. Preto: fundo totalmente preto, que economiza bateria em telas OLED e reduz o brilho à noite.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Toggle("Linhas mais espaçadas", "Aumenta o espaço entre as linhas do texto das aulas.", settings.wideLineSpacing) { v ->
+                update { it.copy(wideLineSpacing = v) }
+            }
             Toggle("Reduzir movimento", "Desliga animações de transição. Também segue a configuração de animações do sistema.", settings.reduceMotion) { v ->
                 update { it.copy(reduceMotion = v) }
             }
@@ -158,6 +172,13 @@ fun SettingsScreen(onBack: () -> Unit) {
                 OutlinedButton(onClick = { exporter.launch(c.backup.suggestedFileName()) }) { Text("Exportar backup") }
                 OutlinedButton(onClick = { restorer.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }) { Text("Restaurar") }
             }
+
+            Group("Cursos")
+            Text(
+                "Para criar um curso, o app prepara um prompt com todas as instruções do formato para você colar numa IA externa.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            OutlinedButton(onClick = openAuthoring) { Text("Criar curso com IA") }
 
             Group("Sobre")
             Text("Mnemosyne ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium)

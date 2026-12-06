@@ -3,7 +3,27 @@
 Este guia serve a quem vai pedir um curso a uma IA (Claude, ChatGPT ou outra) e à
 própria IA. Ele pode ser anexado inteiro à conversa.
 
-## Fluxo de trabalho
+## Pelo próprio aplicativo (o caminho mais simples)
+
+No app, toque em **Criar um curso com IA** (tela inicial, botão "Adicionar curso" da
+biblioteca ou Ajustes → Cursos):
+
+1. Descreva o curso (assunto ou material, público, profundidade, tamanho, observações).
+2. **Copiar prompt** ou **Enviar para um app** (ChatGPT, Claude, Gemini…). O prompt é
+   autossuficiente: traz o formato completo, as regras pedagógicas e de honestidade e um
+   exemplo válido. Basta anexar o seu material na conversa.
+3. Quando a IA responder, copie o bloco de código e toque em **Importar o texto
+   copiado** (o app ignora o texto em volta do JSON), ou baixe o arquivo e use
+   **Importar arquivo**.
+4. Se o curso for recusado, **Copiar os erros para a IA** gera uma mensagem com cada
+   problema e o pedido de correção; cole na mesma conversa.
+
+O texto do prompt fica em `app/src/main/assets/authoring/prompt.txt`. Um teste garante
+que ele cita todos os tipos do formato e que o exemplo embutido é um pacote válido.
+
+O restante deste guia é a versão completa, útil no computador ou para revisar cursos.
+
+## Fluxo de trabalho no computador
 
 1. **Anexe à conversa**:
    - este guia;

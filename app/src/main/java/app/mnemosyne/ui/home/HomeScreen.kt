@@ -102,6 +102,7 @@ fun HomeScreen(
     startReview: () -> Unit,
     openLibrary: () -> Unit,
     openSettings: () -> Unit,
+    openAuthoring: () -> Unit,
 ) {
     val container = LocalContainer.current
     val vm: HomeViewModel = viewModel { HomeViewModel(container) }
@@ -119,11 +120,13 @@ fun HomeScreen(
             item {
                 EmptyState(
                     title = "Sua biblioteca está vazia",
-                    body = "O Mnemosyne não produz cursos: você os cria com uma IA externa (Claude, ChatGPT…) seguindo o guia de autoria, e importa aqui o pacote .mnemosyne ou o course.json gerado. Tudo fica no seu aparelho.",
+                    body = "O Mnemosyne não produz cursos: você os cria com uma IA externa (ChatGPT, Claude, Gemini…) usando o prompt que o app prepara, e importa a resposta aqui. Tudo fica no seu aparelho.",
                 ) {
-                    Button(onClick = import.importDemo) { Text("Abrir o curso de demonstração") }
+                    Button(onClick = openAuthoring) { Text("Criar um curso com IA") }
                     Spacer(Modifier.height(8.dp))
-                    OutlinedButton(onClick = import.pickFile) { Text("Importar um curso") }
+                    OutlinedButton(onClick = import.importDemo) { Text("Abrir o curso de demonstração") }
+                    Spacer(Modifier.height(8.dp))
+                    androidx.compose.material3.TextButton(onClick = import.pickFile) { Text("Importar um arquivo") }
                 }
             }
             return@LazyColumn
@@ -183,6 +186,16 @@ fun HomeScreen(
             }
             LazyRow(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 items(state.courses.take(10), key = { it.id }) { c -> CourseTile(c, onClick = { openCourse(c.id) }) }
+            }
+            Spacer(Modifier.height(20.dp))
+            HomeCard(onClick = openAuthoring) {
+                Kicker("Novo curso")
+                Spacer(Modifier.height(6.dp))
+                Text("Criar um curso com IA", style = MaterialTheme.typography.headlineSmall)
+                Spacer(Modifier.height(4.dp))
+                Text("Copie um prompt pronto, cole numa IA com o seu material e importe a resposta.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(14.dp))
+                OutlinedButton(onClick = openAuthoring) { Text("Preparar o prompt") }
             }
             Spacer(Modifier.height(32.dp))
         }

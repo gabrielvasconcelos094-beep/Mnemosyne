@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -86,9 +87,9 @@ class AppScreensTest {
         assertTrue((outcome as ImportOutcome.Imported).warnings.isEmpty())
     }
 
-    private fun themed(dark: Boolean = false, content: @Composable () -> Unit) {
+    private fun themed(dark: Boolean = false, mode: ThemeMode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT, content: @Composable () -> Unit) {
         compose.setContent {
-            MnemosyneTheme(themeMode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT, readingFont = ReadingFont.SERIF, textScale = 1f, reduceMotion = true) {
+            MnemosyneTheme(themeMode = mode, readingFont = ReadingFont.SERIF, textScale = 1f, reduceMotion = true) {
                 CompositionLocalProvider(LocalContainer provides container, LocalImport provides ImportActions({}, {})) {
                     androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) { content() }
                 }
@@ -117,6 +118,66 @@ class AppScreensTest {
         compose.onNodeWithText("Esquecer é normal").performClick()
         waitForText("Quase tudo o que lemos")
         shot("04_reader_first_card")
+    }
+
+    @Test
+    fun authoring_copyPrompt_thenImportPastedAnswer() {
+        compose.setContent { MnemosyneApp(container) }
+        waitForText("Criar um curso com IA")
+        compose.onNodeWithText("Criar um curso com IA").performClick()
+        waitForText("Descreva o curso")
+        compose.onNode(hasText("Assunto ou material") and androidx.compose.ui.test.hasSetTextAction()).performTextInput("Fotossíntese")
+        shot("20_authoring")
+        compose.onNodeWithText("Copiar prompt").performScrollTo().performClick()
+        waitForText("Prompt copiado")
+        val copied = Clipboard.read(context).orEmpty()
+        assertTrue(copied.contains("Assunto ou material: Fotossíntese"))
+        assertTrue(copied.contains("\"format\": \"mnemosyne-course\""))
+        shot("21_authoring_copied")
+
+        // A typical chat answer: prose around a fenced code block.
+        val json = java.io.File("../examples/minimal-course/course.json").readText()
+        Clipboard.copy(context, "resposta", "Aqui está o curso:\n```json\n$json\n```\nBons estudos!")
+        compose.onNodeWithText("Importar o texto copiado").performScrollTo().performClick()
+        waitForText("Curso importado")
+        shot("22_pasted_import")
+        assertEquals(1, runBlocking { container.library.courses().first().size })
+
+        // Pasting text without a course explains what to copy instead of failing silently.
+        compose.onNodeWithText("Fechar").performClick()
+        Clipboard.copy(context, "x", "Desculpe, não consigo.")
+        compose.onNodeWithText("Importar o texto copiado").performScrollTo().performClick()
+        waitForText("Não há um curso no texto copiado")
+    }
+
+    @Test
+    fun rejectedPackage_offersToCopyErrorsForTheAi() {
+        compose.setContent { MnemosyneApp(container) }
+        waitForText("Criar um curso com IA")
+        compose.onNodeWithText("Criar um curso com IA").performClick()
+        waitForText("Descreva o curso")
+        val broken = java.io.File("../examples/minimal-course/course.json").readText().replace("\"correct\": true", "\"correct\": false")
+        Clipboard.copy(context, "resposta", broken)
+        compose.onNodeWithText("Importar o texto copiado").performScrollTo().performClick()
+        waitForText("Não foi possível importar")
+        shot("23_rejected")
+        compose.onNodeWithText("Copiar os erros para a IA").performClick()
+        val message = Clipboard.read(context).orEmpty()
+        assertTrue(message, message.contains("exatamente uma opção correta"))
+        assertTrue(message.contains("course.json completo"))
+    }
+
+    @Test
+    fun readerSepiaTheme() {
+        importDemo()
+        themed(mode = ThemeMode.SEPIA) {
+            ReaderScreen(demoId, "espacar-e-intercalar", null, onClose = {}, openLesson = {}, makeFlashcard = {})
+        }
+        waitForText("1 de ")
+        shot("30_reader_sepia")
+        compose.onNodeWithText("Próximo", substring = true).performClick()
+        compose.waitForIdle()
+        shot("31_reader_sepia_2")
     }
 
     /** Walks every card of every lesson of the demo, answering questions along the way. */
@@ -242,7 +303,7 @@ class AppScreensTest {
         val editor = androidx.compose.runtime.mutableStateOf(false)
         themed {
             if (editor.value) app.mnemosyne.ui.review.FlashcardEditorScreen(null, demoId, "esquecer-e-normal", "l1-curva", onDone = {})
-            else app.mnemosyne.ui.library.LibraryScreen(openCourse = {}, openCard = { _, _, _ -> })
+            else app.mnemosyne.ui.library.LibraryScreen(openAuthoring = {}, openCourse = {}, openCard = { _, _, _ -> })
         }
         waitForText("Fundamentos da memória")
         shot("60_library")

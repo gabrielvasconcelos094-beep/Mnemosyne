@@ -101,6 +101,39 @@ private val DarkColors = darkColorScheme(
     error = Color(0xFFF2A194), onError = Color(0xFF4F120A),
 )
 
+/** Warm paper and brown ink: lower blue content and glare for long reading sessions. */
+private val SepiaColors = lightColorScheme(
+    primary = Color(0xFF6E4A2A), onPrimary = Color.White,
+    primaryContainer = Color(0xFFEADBC2), onPrimaryContainer = Color(0xFF4A2F17),
+    secondary = Color(0xFF9A4E30), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFF0D8C8), onSecondaryContainer = Color(0xFF5C2A19),
+    tertiary = Color(0xFF55693A), onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFDEE5C9), onTertiaryContainer = Color(0xFF253014),
+    background = Color(0xFFF4ECDA), onBackground = Color(0xFF3A2E21),
+    surface = Color(0xFFF4ECDA), onSurface = Color(0xFF3A2E21),
+    surfaceVariant = Color(0xFFE8DCC4), onSurfaceVariant = Color(0xFF6A5A45),
+    surfaceContainerLowest = Color(0xFFFAF4E6),
+    surfaceContainerLow = Color(0xFFF7F0E0),
+    surfaceContainer = Color(0xFFEFE5D0),
+    surfaceContainerHigh = Color(0xFFE8DCC4),
+    surfaceContainerHighest = Color(0xFFE1D3B8),
+    outline = Color(0xFF9C8B70), outlineVariant = Color(0xFFD8C8AA),
+    error = Color(0xFF9E3426), onError = Color.White,
+)
+
+/** True black for OLED screens, with slightly dimmed text to reduce halation. */
+private val BlackColors = DarkColors.copy(
+    background = Color.Black, surface = Color.Black,
+    onBackground = Color(0xFFDDD8CE), onSurface = Color(0xFFDDD8CE),
+    surfaceVariant = Color(0xFF1A1C21),
+    surfaceContainerLowest = Color.Black,
+    surfaceContainerLow = Color(0xFF0E0F12),
+    surfaceContainer = Color(0xFF15161A),
+    surfaceContainerHigh = Color(0xFF1C1E23),
+    surfaceContainerHighest = Color(0xFF24262C),
+    outlineVariant = Color(0xFF2C2F37),
+)
+
 // ---------- Semantic tones for visuals ----------
 
 /** [soft] fills areas, [strong] draws lines/text on [soft] or on the background. */
@@ -142,7 +175,27 @@ private val DarkTones = TonePalette(
     ),
 )
 
+private val SepiaTones = TonePalette(
+    mapOf(
+        Tone.NEUTRAL to ToneColors(Color(0xFFE6D9C0), Color(0xFF6A5A45)),
+        Tone.ACCENT to ToneColors(Color(0xFFEADBC2), Color(0xFF6E4A2A)),
+        Tone.SAGE to ToneColors(Color(0xFFDFE3C8), Color(0xFF4E6136)),
+        Tone.CLAY to ToneColors(Color(0xFFF0D8C8), Color(0xFF9A4E30)),
+        Tone.SKY to ToneColors(Color(0xFFDCE2DD), Color(0xFF3A6474)),
+        Tone.OCHRE to ToneColors(Color(0xFFF0DFB8), Color(0xFF7E5C17)),
+        Tone.PLUM to ToneColors(Color(0xFFE8D8DC), Color(0xFF6E4560)),
+    ),
+)
+
 val LocalTones = staticCompositionLocalOf { LightTones }
+
+/** Whether [mode] renders a dark theme (used for system bar icon colours). */
+@Composable
+fun isDarkTheme(mode: ThemeMode): Boolean = when (mode) {
+    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    ThemeMode.LIGHT, ThemeMode.SEPIA -> false
+    ThemeMode.DARK, ThemeMode.BLACK -> true
+}
 
 /** Reading preferences that components need but Material does not model. */
 @Immutable
@@ -171,8 +224,10 @@ val DisplaySerif = FontFamily(
     literata(400, italic = true, opsz = 48f),
 )
 
-private fun typography(serifBody: Boolean): Typography {
+private fun typography(serifBody: Boolean, wideLines: Boolean): Typography {
     val body = if (serifBody) ReadingSerif else FontFamily.SansSerif
+    // Reading text only; UI labels keep their compact metrics.
+    val lh = if (wideLines) 1.2f else 1f
     val ui = FontFamily.SansSerif
     return Typography(
         displayLarge = TextStyle(fontFamily = DisplaySerif, fontWeight = FontWeight(400), fontSize = 44.sp, lineHeight = 50.sp, letterSpacing = (-0.01).em),
@@ -184,8 +239,8 @@ private fun typography(serifBody: Boolean): Typography {
         titleLarge = TextStyle(fontFamily = ReadingSerif, fontWeight = FontWeight(600), fontSize = 20.sp, lineHeight = 26.sp),
         titleMedium = TextStyle(fontFamily = ReadingSerif, fontWeight = FontWeight(600), fontSize = 17.sp, lineHeight = 23.sp),
         titleSmall = TextStyle(fontFamily = ui, fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.01.em),
-        bodyLarge = TextStyle(fontFamily = body, fontWeight = FontWeight(400), fontSize = 18.sp, lineHeight = 29.sp),
-        bodyMedium = TextStyle(fontFamily = body, fontWeight = FontWeight(400), fontSize = 16.sp, lineHeight = 25.sp),
+        bodyLarge = TextStyle(fontFamily = body, fontWeight = FontWeight(400), fontSize = 18.sp, lineHeight = (29 * lh).sp),
+        bodyMedium = TextStyle(fontFamily = body, fontWeight = FontWeight(400), fontSize = 16.sp, lineHeight = (25 * lh).sp),
         bodySmall = TextStyle(fontFamily = ui, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp),
         labelLarge = TextStyle(fontFamily = ui, fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 20.sp, letterSpacing = 0.01.em),
         labelMedium = TextStyle(fontFamily = ui, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.04.em),
@@ -207,24 +262,31 @@ fun MnemosyneTheme(
     readingFont: ReadingFont = ReadingFont.SERIF,
     textScale: Float = 1f,
     reduceMotion: Boolean = false,
+    wideLineSpacing: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val dark = when (themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
+    val dark = isDarkTheme(themeMode)
+    val colors: ColorScheme = when {
+        themeMode == ThemeMode.SEPIA -> SepiaColors
+        themeMode == ThemeMode.BLACK -> BlackColors
+        dark -> DarkColors
+        else -> LightColors
     }
-    val colors: ColorScheme = if (dark) DarkColors else LightColors
+    val tones = when {
+        themeMode == ThemeMode.SEPIA -> SepiaTones
+        dark -> DarkTones
+        else -> LightTones
+    }
     val density = LocalDensity.current
     CompositionLocalProvider(
-        LocalTones provides if (dark) DarkTones else LightTones,
+        LocalTones provides tones,
         LocalReadingPrefs provides ReadingPrefs(reduceMotion = reduceMotion, serifReading = readingFont == ReadingFont.SERIF),
         // App-level text size multiplier on top of the system font scale.
         LocalDensity provides Density(density.density, density.fontScale * textScale),
     ) {
         MaterialTheme(
             colorScheme = colors,
-            typography = typography(readingFont == ReadingFont.SERIF),
+            typography = typography(readingFont == ReadingFont.SERIF, wideLineSpacing),
             shapes = MnemosyneShapes,
         ) {
             // Default text colour for screens drawn outside a Surface (reader, review):

@@ -31,6 +31,10 @@
 - [x] Configurações (tema, fonte, tamanho, movimento, confiança, retenção) e backup
   manual.
 - [x] Curso de demonstração embutido no APK e exemplo mínimo.
+- [x] Tela "Criar curso com IA": prompt autossuficiente (verificado por teste contra o
+  modelo do formato), envio a outros apps, importação do texto colado e cópia dos erros
+  para correção pela IA.
+- [x] Temas de leitura: claro, sépia, escuro e preto (OLED); linhas mais espaçadas.
 
 ### Não verificado ainda
 

@@ -1,0 +1,163 @@
+Você vai produzir um curso para o Mnemosyne, um aplicativo de estudo que importa cursos em um formato JSON próprio (Mnemosyne Course Package 1.0). O aplicativo não tem IA: ele apenas exibe o que você produzir, então o curso precisa estar completo, correto e no formato exato descrito abaixo.
+
+== O CURSO ==
+Assunto ou material: {{TEMA}}
+Público: {{PUBLICO}}
+Profundidade: {{PROFUNDIDADE}}
+Tamanho: {{TAMANHO}}
+Idioma do curso: {{IDIOMA}}
+Observações: {{OBSERVACOES}}
+
+Se eu anexei um material (livro, artigo, PDF), baseie o curso nele e cite-o em "sources". Se o assunto for vago demais ou o material não estiver legível, pergunte antes de começar.
+
+== COMO ENTREGAR ==
+1. Se você puder criar arquivos para download, entregue um arquivo chamado course.json. Caso contrário, responda com UM ÚNICO bloco de código ```json contendo o JSON completo, sem nenhum texto antes ou depois.
+2. O JSON precisa ser válido: aspas retas ("), sem comentários, sem vírgulas sobrando.
+3. Se o curso não couber em uma resposta, NÃO corte o JSON no meio. Divida o curso em partes, cada uma um curso completo e válido com seu próprio "id" (por exemplo "historia.roma.parte-1", "historia.roma.parte-2") e título ("… — Parte 1"). Entregue a parte 1 e diga que posso pedir a próxima.
+
+== FORMATO (siga exatamente; campos que não estão aqui fazem o arquivo ser recusado) ==
+
+Raiz:
+- "format": "mnemosyne-course" (obrigatório)
+- "formatVersion": "1.0" (obrigatório)
+- "id": identificador do curso, 3–80 caracteres minúsculos, dígitos, ".", "_" ou "-" (ex.: "psicologia.memoria"). Obrigatório.
+- "version": versão do conteúdo, ex.: "1.0.0"
+- "language": ex.: "pt-BR"
+- "title" (obrigatório), "subtitle", "description" (obrigatório)
+- "authors": lista de textos (autores da obra de origem ou do curso)
+- "producedWith": como o curso foi produzido, ex.: "Gerado por <nome da IA> a partir de <obra>; não revisado por especialista"
+- "discipline": texto livre
+- "category": uma de "literature", "philosophy", "linguistics", "history", "psychology", "arts_film", "sciences", "languages", "general"
+- "depth": "essential", "intermediate" ou "advanced" (obrigatório)
+- "estimatedMinutes": número inteiro
+- "objectives": lista de objetivos observáveis ("explicar…", "distinguir…", "aplicar…")
+- "prerequisites": lista de textos
+- "tags": lista de textos
+- "cover": { "tone": um tom (ver abaixo) }
+- "modules": lista de módulos (obrigatório)
+- "flashcards": lista de flashcards
+- "sources": lista de referências
+
+Módulo: { "id", "title", "summary"?, "lessons": [aulas] }
+Aula: { "id", "title", "summary"?, "estimatedMinutes"?, "objectives"?, "cards": [cartões] }
+
+Identificadores ("id" de módulos, aulas, cartões, opções, itens, flashcards e referências): até 80 letras, dígitos, ".", "_" ou "-", começando por letra ou dígito. Módulos, aulas, cartões, flashcards e referências precisam ter ids ÚNICOS no curso inteiro (use prefixos: "m1-l2-c3").
+
+Todo cartão tem "id", "type" e pode ter "sourceIds" (ids de "sources") e "concepts" (rótulos curtos do conceito trabalhado, sempre escritos do mesmo jeito).
+
+Tipos de cartão ("type"):
+1. "content" — exposição. Campos: "role"?, "title"?, "blocks": [blocos].
+   "role": "introduction", "concept", "context", "theory", "example", "comparison", "quote", "illustration", "application" ou "synthesis".
+2. "single_choice" — "prompt", "options": 2–8 opções com EXATAMENTE UMA "correct": true.
+3. "multiple_choice" — "prompt" (diga que há mais de uma correta), "options": 2–8, pelo menos uma correta.
+   Opção: { "id", "text", "correct"? (padrão false), "feedback"? (por que está certa, ou que equívoco representa) }
+4. "true_false" — "prompt" (a afirmação), "answer": true ou false.
+5. "ordering" — "prompt", "items": 2–10 itens { "id", "text" } escritos NA ORDEM CORRETA (o app embaralha).
+6. "free_recall" — pergunta aberta: "prompt", "modelAnswer" (obrigatório), "criteria": 2–4 critérios verificáveis. Não há correção automática: o estudante compara com a resposta de referência e se autoavalia.
+Campos comuns às perguntas 2–6: "purpose" ("recall", "understanding", "application" ou "transfer"), "context" (blocos exibidos acima do enunciado, ex.: um caso ou um visual), "explanation" (explicação mostrada depois da resposta), "reviewCardId" (id do cartão que explica o assunto).
+7. "reflection" — autoexplicação, não corrigida: "prompt", "hint"?, "modelAnswer"?, "criteria"?, "context"?.
+
+Blocos ("type"), usados em "blocks" e "context":
+- { "type": "heading", "text" }
+- { "type": "paragraph", "text" }
+- { "type": "list", "items": [textos], "style": "bullet" ou "number" }
+- { "type": "quote", "text", "attribution"?, "sourceId"? }
+- { "type": "definition", "term", "text" }
+- { "type": "callout", "text", "kind": "note", "key", "example" ou "warning", "title"? }
+- { "type": "visual", "alt" (obrigatório), "visual": {…}, "caption"? }
+Não use o bloco "image": imagens exigem arquivos que você não consegue anexar ao JSON.
+
+Texto: apenas **negrito** e *itálico*. Nada de HTML, links, títulos Markdown ou LaTeX. Para parágrafos, use blocos "paragraph" separados.
+
+Visuais ("kind"), dentro de um bloco "visual":
+- "flow": { "steps": 2–12 × { "label", "detail"?, "tone"? } } — processos, causa e efeito.
+- "timeline": { "events": 2–24 × { "date" (texto curto), "label", "detail"?, "tone"? } }
+- "comparison": { "columns": 2–3 × { "title", "tone"? }, "rows": 1–12 × { "label", "values": [um texto por coluna] } }
+- "hierarchy": { "root": { "label", "detail"?, "tone"?, "children": [nós] } } — até 5 níveis e 60 nós.
+- "cycle": { "steps": 3–8 × { "label", "detail"? }, "center"? }
+- "bar_chart": { "bars": 1–12 × { "label", "value" (número ≥ 0), "tone"? }, "unit"?, "max"? }
+- "line_chart": { "series": 1–4 × { "label", "points": 2–200 × { "x", "y" } em x crescente, "tone"? }, "xLabel"?, "yLabel"?, "yMin"?, "yMax"? }
+- "spectrum": { "from", "to", "markers": 1–10 × { "label", "position" (0 a 1), "detail"?, "tone"? } }
+- "canvas": { "width", "height", "elements": [formas] } — só quando nenhum dos anteriores serve. Formas ("shape"): "rect" {x,y,width,height,radius?,tone?,filled?}, "circle" {cx,cy,r,tone?,filled?}, "line" {x1,y1,x2,y2,tone?,arrow?: "none"|"end"|"start"|"both",dashed?}, "path" {d (somente dados de caminho SVG), tone?, filled?}, "text" {x,y,text,size?: "small"|"medium"|"large",align?: "start"|"center"|"end",bold?,tone?}.
+Tons ("tone"): "neutral", "accent", "sage", "clay", "sky", "ochre", "plum". Nunca use cores (#RRGGBB).
+
+Flashcard: { "id", "front" (pergunta precisa), "back" (resposta curta, idealmente uma frase), "explanation"?, "lessonId" (aula que ensina o assunto; o flashcard só entra na revisão depois que o estudante conclui essa aula), "sourceIds"?, "tags"? }
+
+Referência: { "id", "citation" (referência completa, estilo APA), "type"?: "book"|"chapter"|"article"|"review"|"website"|"other", "year"?, "doi"? (sem "https://doi.org/"), "url"?, "note"? (o que a fonte sustenta no curso ou ressalvas) }
+
+== REGRAS PEDAGÓGICAS ==
+- Comece pelos objetivos (3 a 7, observáveis). Cada objetivo precisa ser exercitado por pelo menos uma pergunta.
+- A estrutura segue o conteúdo: não repita a mesma sequência em todas as aulas. Aulas de 5 a 15 minutos, com uma ideia central cada.
+- Intercale prática com exposição: depois de 2 a 4 cartões de conteúdo, uma pergunta ou autoexplicação sobre o que acabou de ser visto. Termine aulas substanciais com um cartão de síntese.
+- Cartões podem ser longos quando o assunto exige (eles rolam), mas divida quando houver duas ideias.
+- Profundidade: "essential" = ideias centrais e exemplos claros, sem distorcer; "intermediate" = relações, mecanismos, aplicações, contraexemplos e erros comuns; "advanced" = desenvolvimento teórico, contexto, debates, limites das evidências e posições divergentes. Profundidade não é número de cartões.
+- Toda pergunta tem "explanation" que diz POR QUE a resposta é correta. Opções erradas devem ser plausíveis e ter "feedback" nomeando o equívoco. Varie a posição da opção correta (o app mostra na ordem do JSON).
+- Declare "purpose" com honestidade. Inclua ao menos uma questão de "transfer" por módulo: aplicar a ideia numa situação DIFERENTE das apresentadas. Reconhecer uma definição não é dominar um conceito.
+- Prefira produzir a reconhecer: use "free_recall" para as ideias mais importantes e 1 ou 2 "reflection" por aula nos pontos mais densos (peça explicações de "por quê" e "como").
+- Flashcards: de 2 a 6 por aula, um fato por flashcard, só o que vale lembrar daqui a meses, sempre com "lessonId".
+- Visuais só quando explicam algo que o texto sozinho explica pior. Nunca decorativos. Coloque o visual no mesmo cartão do texto que ele explica. "alt" descreve o que o visual COMUNICA.
+
+== REGRAS DE HONESTIDADE ==
+- NUNCA invente referências, citações, números ou dados. Cite apenas obras que você sabe que existem; na dúvida sobre DOI, ano ou página, omita o campo.
+- Dados ilustrativos (não reais) devem ser identificados como ilustrativos no rótulo ou na legenda.
+- Citações literais devem ser fiéis e atribuídas; se a tradução for sua, diga isso.
+- Distinga consenso, evidência forte, evidência preliminar, hipótese e opinião do autor da obra.
+- Não transforme uma tese discutível em fato; não apague as premissas de um argumento ao resumi-lo.
+
+== EXEMPLO MÍNIMO VÁLIDO (formato; o seu curso deve ser bem mais rico) ==
+```json
+{
+  "format": "mnemosyne-course",
+  "formatVersion": "1.0",
+  "id": "exemplo.fotossintese",
+  "version": "1.0.0",
+  "language": "pt-BR",
+  "title": "Fotossíntese em uma aula",
+  "description": "Exemplo mínimo do formato.",
+  "producedWith": "Escrito à mão como exemplo",
+  "category": "sciences",
+  "depth": "essential",
+  "objectives": ["Explicar de onde vem a massa de uma planta."],
+  "modules": [{
+    "id": "m1", "title": "O essencial",
+    "lessons": [{
+      "id": "m1-l1", "title": "De onde vem a massa da árvore?",
+      "cards": [
+        { "id": "m1-l1-c1", "type": "content", "role": "concept", "title": "Carbono que vem do ar",
+          "blocks": [
+            { "type": "paragraph", "text": "Na fotossíntese, a planta usa a energia da luz para combinar **dióxido de carbono** do ar com água e formar açúcares." },
+            { "type": "visual", "alt": "Luz, CO2 e água entram; açúcar e oxigênio saem.",
+              "visual": { "kind": "flow", "steps": [
+                { "label": "Entradas", "detail": "Luz, CO₂ e água" },
+                { "label": "Cloroplasto", "detail": "A energia da luz é armazenada em ligações químicas", "tone": "sage" },
+                { "label": "Saídas", "detail": "Açúcar e oxigênio" } ] } }
+          ],
+          "sourceIds": ["campbell"], "concepts": ["fotossíntese"] },
+        { "id": "m1-l1-q1", "type": "single_choice", "purpose": "understanding",
+          "prompt": "A maior parte da massa seca de uma árvore vem principalmente…",
+          "options": [
+            { "id": "a", "text": "dos minerais do solo", "feedback": "Os minerais são essenciais, mas são uma fração pequena da massa seca." },
+            { "id": "b", "text": "do carbono do ar", "correct": true },
+            { "id": "c", "text": "da água absorvida", "feedback": "A água fornece hidrogênio, mas a maior parte da massa seca é carbono fixado do CO₂." } ],
+          "explanation": "O carbono do CO₂, fixado na fotossíntese, forma o esqueleto dos açúcares e da celulose.",
+          "reviewCardId": "m1-l1-c1", "concepts": ["fotossíntese"] }
+      ]
+    }]
+  }],
+  "flashcards": [
+    { "id": "f1", "front": "De onde vem a maior parte da massa seca de uma planta?", "back": "Do carbono do CO₂ do ar, fixado na fotossíntese.", "lessonId": "m1-l1" }
+  ],
+  "sources": [
+    { "id": "campbell", "type": "book", "year": 2020,
+      "citation": "Urry, L. A., Cain, M. L., Wasserman, S. A., Minorsky, P. V., & Orr, R. B. (2020). Campbell Biology (12th ed.). Pearson." }
+  ]
+}
+```
+
+== ANTES DE ENTREGAR, CONFIRA ==
+1. O JSON é válido e completo (nenhum trecho cortado).
+2. Todos os ids são únicos; todo "sourceIds", "sourceId", "reviewCardId" e "lessonId" aponta para algo que existe.
+3. Cada "single_choice" tem exatamente uma opção correta.
+4. Toda pergunta tem "explanation"; todo visual tem "alt"; nenhum visual é decorativo.
+5. Nenhum campo fora deste formato; nenhuma cor literal; nenhum HTML; nenhum bloco "image".
+6. Nenhuma referência, número ou citação inventados.
