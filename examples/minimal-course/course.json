@@ -1,0 +1,82 @@
+{
+  "format": "mnemosyne-course",
+  "formatVersion": "1.0",
+  "id": "exemplo.fotossintese",
+  "version": "1.0.0",
+  "language": "pt-BR",
+  "title": "Fotossíntese em uma aula",
+  "description": "Exemplo mínimo do formato: um módulo, uma aula, uma pergunta, um flashcard e uma referência.",
+  "authors": ["Equipe Mnemosyne"],
+  "producedWith": "Escrito à mão como exemplo do formato",
+  "category": "sciences",
+  "depth": "essential",
+  "estimatedMinutes": 5,
+  "objectives": ["Explicar de onde vem a massa de uma planta."],
+  "modules": [
+    {
+      "id": "m1",
+      "title": "O essencial",
+      "lessons": [
+        {
+          "id": "l1",
+          "title": "De onde vem a massa da árvore?",
+          "cards": [
+            {
+              "id": "c1",
+              "type": "content",
+              "role": "concept",
+              "title": "Carbono que vem do ar",
+              "blocks": [
+                { "type": "paragraph", "text": "Na fotossíntese, a planta usa a energia da luz para combinar **dióxido de carbono** do ar com água e formar açúcares." },
+                {
+                  "type": "visual",
+                  "alt": "Fluxo: luz, CO2 e água entram; açúcar e oxigênio saem.",
+                  "visual": {
+                    "kind": "flow",
+                    "steps": [
+                      { "label": "Entradas", "detail": "Luz, CO₂ e água" },
+                      { "label": "Cloroplasto", "detail": "A energia da luz é armazenada em ligações químicas", "tone": "sage" },
+                      { "label": "Saídas", "detail": "Açúcar e oxigênio" }
+                    ]
+                  }
+                }
+              ],
+              "sourceIds": ["campbell"],
+              "concepts": ["fotossíntese"]
+            },
+            {
+              "id": "q1",
+              "type": "single_choice",
+              "purpose": "understanding",
+              "prompt": "A maior parte da massa seca de uma árvore vem principalmente…",
+              "options": [
+                { "id": "a", "text": "dos minerais do solo", "feedback": "Os minerais são essenciais, mas representam uma fração pequena da massa seca." },
+                { "id": "b", "text": "do carbono do ar", "correct": true },
+                { "id": "c", "text": "da água absorvida", "feedback": "A água fornece hidrogênio, mas a maior parte da massa seca é carbono fixado do CO₂." }
+              ],
+              "explanation": "O carbono do CO₂ atmosférico, fixado na fotossíntese, forma o esqueleto dos açúcares e da celulose.",
+              "reviewCardId": "c1",
+              "concepts": ["fotossíntese"]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "id": "f1",
+      "front": "De onde vem a maior parte da massa seca de uma planta?",
+      "back": "Do carbono do CO₂ do ar, fixado na fotossíntese.",
+      "lessonId": "l1"
+    }
+  ],
+  "sources": [
+    {
+      "id": "campbell",
+      "citation": "Urry, L. A., Cain, M. L., Wasserman, S. A., Minorsky, P. V., & Orr, R. B. (2020). Campbell Biology (12th ed.). Pearson.",
+      "type": "book",
+      "year": 2020
+    }
+  ]
+}

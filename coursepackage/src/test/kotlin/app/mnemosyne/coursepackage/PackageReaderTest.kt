@@ -221,4 +221,13 @@ class PackageReaderTest {
         // The demo is the reference example for authors: it must not produce any warning.
         assertTrue(result.issues.joinToString("\n"), result.issues.isEmpty())
     }
+
+    @Test
+    fun `the minimal example in the specification is valid as a bare json`() {
+        val file = File("../examples/minimal-course/course.json")
+        assertTrue("examples/minimal-course/course.json não encontrado", file.exists())
+        val result = read(file)
+        assertTrue(result.issues.joinToString("\n"), result is PackageReader.Result.Success)
+        assertTrue(result.issues.joinToString("\n"), result.issues.isEmpty())
+    }
 }

@@ -79,6 +79,18 @@ class DataLayerTest {
     }
 
     @Test
+    fun importingAnOlderVersionWarns() = runTest {
+        import(course("1.10.0"))
+        val older = import(course("1.9.2")) as ImportOutcome.Imported
+        assertEquals("1.10.0", older.updatedFrom)
+        assertTrue(older.warnings.any { it.code == "course.version_older" })
+        val same = import(course("1.9.2")) as ImportOutcome.Imported
+        assertTrue(same.warnings.none { it.code == "course.version_older" })
+        assertEquals(null, compareVersions("1.0-beta", "x.y"))
+        assertEquals(0, compareVersions("1.0", "1.0.0"))
+    }
+
+    @Test
     fun updatingContentPreservesLearningHistory() = runTest {
         import(course("1.0.0"))
         val lesson = study.loadLesson("test.course", "l1")!!
@@ -110,6 +122,13 @@ class DataLayerTest {
         assertNull(db.flashcardDao().getState("test.course/f3"))
         // f2 belongs to lesson l2, not completed yet: not introduced.
         assertNull(db.flashcardDao().getState("test.course/f2"))
+
+        // A later version adds f4 to the completed lesson l1: it enters review on import.
+        import(course("1.2.0", flashcards = FLASHCARDS_V2.replace("]", F4_ON_L1)))
+        assertEquals(1, study.activateFlashcardsOfCompletedLessons("test.course"))
+        assertNotNull(db.flashcardDao().getState("test.course/f4"))
+        assertNull(db.flashcardDao().getState("test.course/f2"))
+        assertEquals(1, db.flashcardDao().getState("test.course/f1")!!.reps)
     }
 
     @Test
@@ -162,6 +181,7 @@ class DataLayerTest {
     companion object {
         const val FLASHCARDS = """[{"id":"f1","front":"F1","back":"B1","lessonId":"l1"},
             {"id":"f2","front":"F2","back":"B2","lessonId":"l2"},{"id":"f3","front":"F3","back":"B3"}]"""
+        const val F4_ON_L1 = """,{"id":"f4","front":"F4","back":"B4","lessonId":"l1"}]"""
         const val FLASHCARDS_V2 = """[{"id":"f1","front":"Frente nova","back":"B1","lessonId":"l1"},
             {"id":"f2","front":"F2","back":"B2","lessonId":"l2"}]"""
     }

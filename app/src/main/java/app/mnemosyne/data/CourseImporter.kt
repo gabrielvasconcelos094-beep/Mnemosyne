@@ -77,10 +77,19 @@ class CourseImporter(
                     syncImportedFlashcards(pkg.id, content.flashcards)
                 }
 
+                val downgrade = existing?.contentVersion?.let { installed ->
+                    val cmp = compareVersions(pkg.version, installed)
+                    if (cmp != null && cmp < 0) {
+                        Issue(
+                            Severity.WARNING, "course.version_older", "\$.version",
+                            "A versão importada (${pkg.version}) é anterior à que estava instalada ($installed). O conteúdo foi substituído; seu histórico foi preservado.",
+                        )
+                    } else null
+                }
                 ImportOutcome.Imported(
                     courseId = pkg.id, title = pkg.title,
                     updatedFrom = existing?.contentVersion, version = pkg.version,
-                    warnings = result.issues.filter { it.severity == Severity.WARNING },
+                    warnings = listOfNotNull(downgrade) + result.issues.filter { it.severity == Severity.WARNING },
                 )
             }
         }
@@ -114,4 +123,21 @@ class CourseImporter(
             }
         }
     }
+}
+
+/**
+ * Compares dotted numeric versions ("1.2.0" vs "1.10"). Missing parts count as zero; any
+ * suffix after '-' or '+' is ignored. Returns null when a version is not numeric, in which
+ * case no ordering is claimed.
+ */
+internal fun compareVersions(a: String, b: String): Int? {
+    fun parts(v: String) = v.substringBefore('-').substringBefore('+').split('.').map { it.toIntOrNull() }
+    val pa = parts(a)
+    val pb = parts(b)
+    if (pa.any { it == null } || pb.any { it == null }) return null
+    for (i in 0 until maxOf(pa.size, pb.size)) {
+        val d = (pa.getOrNull(i) ?: 0).compareTo(pb.getOrNull(i) ?: 0)
+        if (d != 0) return d
+    }
+    return 0
 }

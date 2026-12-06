@@ -189,6 +189,23 @@ class StudyRepository(
         }
     }
 
+    /**
+     * After a course update, introduces imported flashcards that are new but belong to
+     * lessons the learner had already completed (they would otherwise never enter review).
+     */
+    suspend fun activateFlashcardsOfCompletedLessons(courseId: String): Int {
+        val now = clock()
+        return db.withTransaction {
+            val completed = progress.allLessonProgress().filter { it.courseId == courseId && it.completedAt != null }
+            val ids = completed.flatMap { flashcards.idsForLessonActivation(courseId, it.lessonId) }.toSet()
+            val existing = flashcards.allStates().map { it.flashcardId }.toSet()
+            val fresh = ids.filter { it !in existing }
+            val initial = scheduler().newState(Instant.ofEpochMilli(now))
+            flashcards.insertStatesIfAbsent(fresh.map { it.toStateEntity(initial) })
+            fresh.size
+        }
+    }
+
     suspend fun rateUnderstanding(courseId: String, lessonId: String, value: Int) {
         val current = progress.getLessonProgress(courseId, lessonId) ?: return
         progress.upsertLessonProgress(current.copy(understanding = value.coerceIn(1, 4), updatedAt = clock()))

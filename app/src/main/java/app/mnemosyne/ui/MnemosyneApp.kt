@@ -112,7 +112,9 @@ class ImportController(private val container: AppContainer, private val context:
         state = ImportUiState.Running
         state = ImportUiState.Done(
             try {
-                container.importer.import(open)
+                container.importer.import(open).also {
+                    if (it is ImportOutcome.Imported) container.study.activateFlashcardsOfCompletedLessons(it.courseId)
+                }
             } catch (e: Exception) {
                 ImportOutcome.Rejected(listOf(Issue(app.mnemosyne.coursepackage.Severity.ERROR, "io", "arquivo", e.message ?: "Erro de leitura.")), emptyList())
             },

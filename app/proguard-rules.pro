@@ -10,3 +10,7 @@
 -keepclasseswithmembers class app.mnemosyne.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+
+# java-fsrs is compiled with Lombok; its @Generated/@NonNull annotations are not needed at runtime.
+-dontwarn lombok.Generated
+-dontwarn lombok.NonNull
